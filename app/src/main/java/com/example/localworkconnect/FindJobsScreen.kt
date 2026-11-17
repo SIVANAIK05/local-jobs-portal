@@ -8,6 +8,7 @@ import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,17 +18,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -40,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -54,10 +59,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.ui.StaggeredAnimatedEntry
+import com.example.localworkconnect.ui.bounceClick
+import com.example.localworkconnect.ui.theme.AmberAccent
+import com.example.localworkconnect.ui.theme.BlueSecondary
+import com.example.localworkconnect.ui.theme.TealPrimary
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -141,10 +153,20 @@ fun FindJobsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("🔍 Find & Apply for Jobs") },
+                title = {
+                    Text(
+                        "🔍 Find & Apply for Jobs",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 19.sp
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -159,28 +181,41 @@ fun FindJobsScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            // Voice Search Input Box
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                label = { Text("Search Job, Skill or Location") },
-                modifier = Modifier.fillMaxWidth(),
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                trailingIcon = {
-                    Row {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Clear")
+            // Voice Search Input Box with Animated Entry
+            StaggeredAnimatedEntry(index = 0) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Search Job, Skill or Location") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = "Search",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    trailingIcon = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                }
+                            }
+                            IconButton(onClick = { startVoiceSearch() }) {
+                                Icon(
+                                    Icons.Default.Mic,
+                                    contentDescription = "Voice Search",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
-                        IconButton(onClick = { startVoiceSearch() }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Search")
-                        }
                     }
-                }
-            )
+                )
+            }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             if (jobsList.isEmpty()) {
                 Box(
@@ -189,33 +224,54 @@ fun FindJobsScreen(
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "No jobs found.\nEmployers can post new jobs!",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.size(64.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(text = "📋", fontSize = 32.sp)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "No jobs found.",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Try another skill query or switch to Employer View to post one!",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                    }
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    items(jobsList) { job ->
-                        JobItemCard(
-                            job = job,
-                            onReadOut = {
-                                speak("Job title: ${job.title}. Location: ${job.location}. Daily wage: ${job.wage}. Employer name: ${job.employerName}.")
-                            },
-                            onCall = {
-                                val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:${job.employerMobile}")
+                    itemsIndexed(jobsList) { index, job ->
+                        StaggeredAnimatedEntry(index = index + 1, baseDelayMillis = 50) {
+                            JobItemCard(
+                                job = job,
+                                onReadOut = {
+                                    speak("Job title: ${job.title}. Location: ${job.location}. Daily wage: ${job.wage}. Employer name: ${job.employerName}.")
+                                },
+                                onCall = {
+                                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                                        data = Uri.parse("tel:${job.employerMobile}")
+                                    }
+                                    context.startActivity(intent)
+                                },
+                                onApply = {
+                                    selectedJobForApply = job
                                 }
-                                context.startActivity(intent)
-                            },
-                            onApply = {
-                                selectedJobForApply = job
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }
@@ -226,55 +282,76 @@ fun FindJobsScreen(
     selectedJobForApply?.let { job ->
         AlertDialog(
             onDismissRequest = { selectedJobForApply = null },
-            title = { Text("Apply for ${job.title}") },
+            shape = RoundedCornerShape(24.dp),
+            title = {
+                Text(
+                    text = "Apply for ${job.title}",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Wage: ${job.wage} | Location: ${job.location}",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "💰 Wage: ${job.wage}  •  📍 ${job.location}",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
                     OutlinedTextField(
                         value = applicantName,
                         onValueChange = { applicantName = it },
                         label = { Text("Your Name") },
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = applicantMobile,
                         onValueChange = { applicantMobile = it },
                         label = { Text("Your Mobile Number") },
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = applicantSkill,
                         onValueChange = { applicantSkill = it },
                         label = { Text("Your Primary Skill") },
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    if (applicantName.isBlank() || applicantMobile.isBlank()) {
-                        Toast.makeText(context, "Please enter Name & Mobile Number", Toast.LENGTH_SHORT).show()
-                    } else {
-                        coroutineScope.launch {
-                            val application = JobApplication(
-                                jobId = job.id,
-                                jobTitle = job.title,
-                                workerName = applicantName,
-                                workerMobile = applicantMobile,
-                                workerSkill = applicantSkill
-                            )
-                            jobDao.insertApplication(application)
-                            speak("Your job application has been submitted successfully!")
-                            Toast.makeText(context, "Applied Successfully!", Toast.LENGTH_SHORT).show()
-                            selectedJobForApply = null
+                Button(
+                    shape = RoundedCornerShape(12.dp),
+                    onClick = {
+                        if (applicantName.isBlank() || applicantMobile.isBlank()) {
+                            Toast.makeText(context, "Please enter Name & Mobile Number", Toast.LENGTH_SHORT).show()
+                        } else {
+                            coroutineScope.launch {
+                                val application = JobApplication(
+                                    jobId = job.id,
+                                    jobTitle = job.title,
+                                    workerName = applicantName,
+                                    workerMobile = applicantMobile,
+                                    workerSkill = applicantSkill
+                                )
+                                jobDao.insertApplication(application)
+                                speak("Your job application has been submitted successfully!")
+                                Toast.makeText(context, "Applied Successfully!", Toast.LENGTH_SHORT).show()
+                                selectedJobForApply = null
+                            }
                         }
                     }
-                }) {
-                    Text("Submit Application")
+                ) {
+                    Text("Submit Application", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -295,14 +372,16 @@ fun JobItemCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -313,83 +392,112 @@ fun JobItemCard(
                     text = job.title,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onReadOut) {
                     Icon(
-                        Icons.Default.VolumeUp,
+                        Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = "Read Details",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            if (job.categorySkill.isNotBlank()) {
-                Text(
-                    text = "🛠️ Required Skill: ${job.categorySkill}",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (job.categorySkill.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = BlueSecondary.copy(alpha = 0.12f)
+                    ) {
+                        Text(
+                            text = "🛠️ ${job.categorySkill}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = BlueSecondary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                if (job.wage.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = TealPrimary.copy(alpha = 0.12f)
+                    ) {
+                        Text(
+                            text = "💰 ${job.wage}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TealPrimary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
             }
 
-            if (job.wage.isNotBlank()) {
-                Text(
-                    text = "💰 Daily Wage: ${job.wage}",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.LocationOn,
                     contentDescription = null,
-                    modifier = Modifier.height(16.dp),
+                    modifier = Modifier.height(15.dp),
                     tint = MaterialTheme.colorScheme.outline
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = job.location,
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             if (job.description.isNotBlank()) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = job.description,
-                    fontSize = 13.sp
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 18.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedButton(
                     onClick = onCall,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.Call, contentDescription = "Call", modifier = Modifier.height(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Call Employer")
+                    Icon(
+                        Icons.Default.Call,
+                        contentDescription = "Call",
+                        modifier = Modifier.height(17.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Call", fontWeight = FontWeight.SemiBold)
                 }
 
                 Button(
                     onClick = onApply,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
+                        containerColor = TealPrimary
                     )
                 ) {
-                    Text("✅ Apply Now")
+                    Text("Apply Now", fontWeight = FontWeight.Bold)
                 }
             }
         }

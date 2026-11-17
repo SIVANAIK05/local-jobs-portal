@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,14 +16,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -43,11 +50,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.ui.StaggeredAnimatedEntry
+import com.example.localworkconnect.ui.theme.BlueSecondary
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -66,18 +76,19 @@ fun WorkerScreen(
     var experience by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
     var wage by remember { mutableStateOf("") }
+
     var message by remember { mutableStateOf("") }
 
-    var currentVoiceField by remember { mutableStateOf<String?>(null) }
+    var currentVoiceField by remember { mutableStateOf("") }
 
-    // Text To Speech initialization
+    // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
     DisposableEffect(context) {
         var ttsEngine: TextToSpeech? = null
         try {
             ttsEngine = TextToSpeech(context.applicationContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    // Initialize default language
+                    ttsEngine?.language = Locale.getDefault()
                 }
             }
         } catch (_: Exception) {}
@@ -91,11 +102,12 @@ fun WorkerScreen(
     }
 
     fun speak(text: String) {
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "WorkerScreenTTS")
+        try {
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "WorkerScreenTTS")
+        } catch (_: Exception) {}
     }
 
-    // Voice Assistant speech launcher
-    val speechLauncher = rememberLauncherForActivityResult(
+    val voiceLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -103,30 +115,39 @@ fun WorkerScreen(
                 ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 ?.firstOrNull() ?: ""
 
-            when (currentVoiceField) {
-                "name" -> name = spokenText
-                "mobile" -> mobile = spokenText.filter { it.isDigit() }
-                "skill" -> skill = spokenText
-                "experience" -> experience = spokenText
-                "location" -> location = spokenText
-                "wage" -> wage = spokenText.filter { it.isDigit() }
+            if (spokenText.isNotBlank()) {
+                when (currentVoiceField) {
+                    "name" -> name = spokenText
+                    "mobile" -> mobile = spokenText.filter { it.isDigit() }.take(10)
+                    "skill" -> skill = spokenText
+                    "experience" -> experience = spokenText
+                    "location" -> location = spokenText
+                    "wage" -> wage = spokenText.filter { it.isDigit() }
+                }
+                speak("Got it: $spokenText")
             }
-            speak("Entered $spokenText for $currentVoiceField")
         }
     }
 
-    fun launchVoiceInput(fieldName: String) {
-        currentVoiceField = fieldName
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(
-                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-            )
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak $fieldName")
+    fun launchVoiceInput(field: String) {
+        currentVoiceField = field
+        val prompt = when (field) {
+            "name" -> "Speak your full name"
+            "mobile" -> "Speak your 10 digit mobile number"
+            "skill" -> "Speak your skill or trade"
+            "experience" -> "Speak your experience"
+            "location" -> "Speak your village or city location"
+            "wage" -> "Speak your expected daily wage"
+            else -> "Speak now"
         }
+        speak(prompt)
         try {
-            speechLauncher.launch(intent)
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+                putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+            }
+            voiceLauncher.launch(intent)
         } catch (_: Exception) {
             Toast.makeText(context, "Voice input not supported on this device", Toast.LENGTH_SHORT).show()
         }
@@ -135,10 +156,20 @@ fun WorkerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Worker Registration", fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        "📝 Worker Registration",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 19.sp
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -156,29 +187,56 @@ fun WorkerScreen(
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+            // Voice Guidance Card
+            StaggeredAnimatedEntry(index = 0) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                    ),
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "🎙️ Voice Assistant Enabled\nTap mic icons to dictate fields",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    IconButton(onClick = {
-                        speak("Welcome to worker registration. You can tap the mic icons next to any field to dictate your information by voice.")
-                    }) {
-                        Icon(Icons.Default.VolumeUp, contentDescription = "Listen Instructions")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = BlueSecondary,
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Default.Mic,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Text(
+                            text = "Tap any mic icon to dictate details easily!",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        IconButton(onClick = {
+                            speak("Welcome to worker registration. You can tap the mic icons next to any field to dictate your information by voice.")
+                        }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.VolumeUp,
+                                contentDescription = "Listen Instructions",
+                                tint = BlueSecondary
+                            )
+                        }
                     }
                 }
             }
@@ -186,168 +244,190 @@ fun WorkerScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Full Name Field
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Full Name") },
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { launchVoiceInput("name") }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input Name", tint = MaterialTheme.colorScheme.primary)
+            StaggeredAnimatedEntry(index = 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Full Name") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { launchVoiceInput("name") }) {
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Name", tint = BlueSecondary)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             // Mobile Number Field
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = mobile,
-                    onValueChange = {
-                        if (it.length <= 10 && it.all { c -> c.isDigit() }) {
-                            mobile = it
-                        }
-                    },
-                    label = { Text("Mobile Number (10 digits)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { launchVoiceInput("mobile") }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input Mobile", tint = MaterialTheme.colorScheme.primary)
+            StaggeredAnimatedEntry(index = 2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = mobile,
+                        onValueChange = {
+                            if (it.length <= 10 && it.all { c -> c.isDigit() }) {
+                                mobile = it
+                            }
+                        },
+                        label = { Text("Mobile Number (10 digits)") },
+                        shape = RoundedCornerShape(14.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { launchVoiceInput("mobile") }) {
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Mobile", tint = BlueSecondary)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             // Skill Field
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = skill,
-                    onValueChange = { skill = it },
-                    label = { Text("Skill (e.g. Carpenter, Electrician)") },
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { launchVoiceInput("skill") }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input Skill", tint = MaterialTheme.colorScheme.primary)
+            StaggeredAnimatedEntry(index = 3) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = skill,
+                        onValueChange = { skill = it },
+                        label = { Text("Skill (e.g. Carpenter, Electrician, Plumber)") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { launchVoiceInput("skill") }) {
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Skill", tint = BlueSecondary)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             // Experience Field
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = experience,
-                    onValueChange = { experience = it },
-                    label = { Text("Experience (e.g. 3 years)") },
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { launchVoiceInput("experience") }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input Experience", tint = MaterialTheme.colorScheme.primary)
+            StaggeredAnimatedEntry(index = 4) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = experience,
+                        onValueChange = { experience = it },
+                        label = { Text("Experience (e.g. 3 years)") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { launchVoiceInput("experience") }) {
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Experience", tint = BlueSecondary)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             // Village / Town Field
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = location,
-                    onValueChange = { location = it },
-                    label = { Text("Village / Town Location") },
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { launchVoiceInput("location") }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input Location", tint = MaterialTheme.colorScheme.primary)
+            StaggeredAnimatedEntry(index = 5) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = location,
+                        onValueChange = { location = it },
+                        label = { Text("Village / Town Location") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { launchVoiceInput("location") }) {
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Location", tint = BlueSecondary)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             // Expected Daily Wage Field
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = wage,
-                    onValueChange = { wage = it },
-                    label = { Text("Expected Daily Wage (₹)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { launchVoiceInput("wage") }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Voice Input Wage", tint = MaterialTheme.colorScheme.primary)
+            StaggeredAnimatedEntry(index = 6) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = wage,
+                        onValueChange = { wage = it },
+                        label = { Text("Expected Daily Wage (₹)") },
+                        shape = RoundedCornerShape(14.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { launchVoiceInput("wage") }) {
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Wage", tint = BlueSecondary)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             // Save Profile Button
-            Button(
-                onClick = {
-                    if (name.isBlank() || mobile.length != 10 || skill.isBlank() || location.isBlank()) {
-                        message = "Please fill all required fields correctly (10-digit mobile number)."
-                        speak(message)
-                    } else {
-                        coroutineScope.launch {
-                            val newWorker = Worker(
-                                name = name.trim(),
-                                mobile = mobile.trim(),
-                                skill = skill.trim(),
-                                experience = experience.trim(),
-                                location = location.trim(),
-                                wage = wage.trim()
-                            )
-                            workerDao.insertWorker(newWorker)
+            StaggeredAnimatedEntry(index = 7) {
+                Button(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BlueSecondary),
+                    onClick = {
+                        if (name.isBlank() || mobile.length != 10 || skill.isBlank() || location.isBlank()) {
+                            message = "Please fill all required fields correctly (10-digit mobile number)."
+                            speak(message)
+                        } else {
+                            coroutineScope.launch {
+                                val newWorker = Worker(
+                                    name = name.trim(),
+                                    mobile = mobile.trim(),
+                                    skill = skill.trim(),
+                                    experience = experience.trim(),
+                                    location = location.trim(),
+                                    wage = wage.trim()
+                                )
+                                workerDao.insertWorker(newWorker)
 
-                            val successText = "Worker profile for $name saved successfully!"
-                            message = successText
-                            speak(successText)
+                                val successText = "Worker profile for $name saved successfully!"
+                                message = successText
+                                speak(successText)
 
-                            // Reset fields
-                            name = ""
-                            mobile = ""
-                            skill = ""
-                            experience = ""
-                            location = ""
-                            wage = ""
+                                // Reset fields
+                                name = ""
+                                mobile = ""
+                                skill = ""
+                                experience = ""
+                                location = ""
+                                wage = ""
+                            }
                         }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(55.dp)
-            ) {
-                Text(
-                    text = "SAVE PROFILE",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text(
+                        text = "💾 Save Worker Profile",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             if (message.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = message,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
