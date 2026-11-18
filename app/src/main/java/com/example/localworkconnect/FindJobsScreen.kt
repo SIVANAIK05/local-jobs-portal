@@ -441,10 +441,11 @@ fun FindJobsScreen(
                                             shape = RoundedCornerShape(12.dp),
                                             modifier = Modifier.weight(1.2f),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = ForestGreen
+                                                containerColor = ForestGreen,
+                                                contentColor = Color.White
                                             )
                                         ) {
-                                            Text("Apply Now", fontWeight = FontWeight.Bold)
+                                            Text("Apply Now", fontWeight = FontWeight.Bold, color = Color.White)
                                         }
                                     }
                                 }
@@ -511,7 +512,10 @@ fun FindJobsScreen(
             confirmButton = {
                 Button(
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ForestGreen,
+                        contentColor = Color.White
+                    ),
                     onClick = {
                         if (applicantName.isBlank() || applicantMobile.isBlank()) {
                             Toast.makeText(context, "Please enter Name & Mobile Number", Toast.LENGTH_SHORT).show()
@@ -532,7 +536,7 @@ fun FindJobsScreen(
                         }
                     }
                 ) {
-                    Text("Submit Application", fontWeight = FontWeight.Bold)
+                    Text("Submit Application", fontWeight = FontWeight.Bold, color = Color.White)
                 }
             },
             dismissButton = {

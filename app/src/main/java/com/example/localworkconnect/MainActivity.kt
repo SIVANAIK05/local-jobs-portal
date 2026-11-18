@@ -1,6 +1,7 @@
 package com.example.localworkconnect
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
@@ -105,11 +106,14 @@ fun LocalWorkConnectScreen() {
             KaamSetuHeader(
                 currentRole = currentRole,
                 onToggleRole = {
-                    currentRole = if (currentRole == KaamSetuRole.WORKER) {
+                    val nextRole = if (currentRole == KaamSetuRole.WORKER) {
+                        Toast.makeText(context, "Switched to Employer mode", Toast.LENGTH_SHORT).show()
                         KaamSetuRole.EMPLOYER
                     } else {
+                        Toast.makeText(context, "Switched to Worker mode", Toast.LENGTH_SHORT).show()
                         KaamSetuRole.WORKER
                     }
+                    currentRole = nextRole
                     subScreen = null
                 }
             )

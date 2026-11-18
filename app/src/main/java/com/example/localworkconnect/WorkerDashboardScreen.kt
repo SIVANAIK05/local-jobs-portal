@@ -520,13 +520,16 @@ fun WorkerDashboardScreen(
                                             Toast.makeText(context, "Dialer unavailable", Toast.LENGTH_SHORT).show()
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = FoliageGreen),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = FoliageGreen,
+                                        contentColor = Color.White
+                                    ),
                                     shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.weight(1.3f)
                                 ) {
-                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Call employer", fontWeight = FontWeight.Bold)
+                                    Text("Call employer", fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             } else {
                                 Button(
@@ -535,13 +538,16 @@ fun WorkerDashboardScreen(
                                         speak("Job accepted. Employer contact is now available to call.")
                                         Toast.makeText(context, "Job accepted! Employer contact unlocked.", Toast.LENGTH_SHORT).show()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = ForestGreen,
+                                        contentColor = Color.White
+                                    ),
                                     shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.weight(1.3f)
                                 ) {
-                                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Accept job", fontWeight = FontWeight.Bold)
+                                    Text("Accept job", fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             }
 

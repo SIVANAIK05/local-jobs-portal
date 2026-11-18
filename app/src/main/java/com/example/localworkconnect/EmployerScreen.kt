@@ -456,16 +456,18 @@ fun EmployerScreen(
                                             shape = RoundedCornerShape(12.dp),
                                             modifier = Modifier.weight(1.3f),
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = ForestGreen
+                                                containerColor = ForestGreen,
+                                                contentColor = Color.White
                                             )
                                         ) {
                                             Icon(
                                                 Icons.Default.Call,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
+                                                modifier = Modifier.size(16.dp),
+                                                tint = Color.White
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Call Worker", fontWeight = FontWeight.Bold)
+                                            Text("Call Worker", fontWeight = FontWeight.Bold, color = Color.White)
                                         }
                                     }
                                 }

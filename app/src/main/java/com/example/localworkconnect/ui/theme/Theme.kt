@@ -8,16 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = HarvestGold,
-    onPrimary = ForestGreen,
+    primary = ForestGreen,
+    onPrimary = Color.White,
     primaryContainer = ForestGreenDark,
     onPrimaryContainer = HarvestGoldLight,
     secondary = FoliageGreen,
     onSecondary = Color.White,
     secondaryContainer = ForestGreenLight,
     onSecondaryContainer = SageSurface,
-    tertiary = Terracotta,
-    onTertiary = Color.White,
+    tertiary = HarvestGold,
+    onTertiary = TextForest,
     tertiaryContainer = TerracottaDark,
     onTertiaryContainer = TerracottaLight,
     background = DarkBackground,
@@ -39,7 +39,7 @@ private val LightColorScheme = lightColorScheme(
     secondaryContainer = HarvestGoldLight,
     onSecondaryContainer = ForestGreen,
     tertiary = HarvestGold,
-    onTertiary = ForestGreen,
+    onTertiary = TextForest,
     tertiaryContainer = TerracottaLight,
     onTertiaryContainer = TerracottaDark,
     background = CreamBackground,
@@ -53,7 +53,7 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun LocalWorkConnectTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false, // KaamSetu uses its signature brand cream palette
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

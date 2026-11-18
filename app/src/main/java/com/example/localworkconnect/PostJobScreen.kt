@@ -352,7 +352,10 @@ fun PostJobScreen(
             StaggeredAnimatedEntry(index = 8) {
                 Button(
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ForestGreen,
+                        contentColor = Color.White
+                    ),
                     onClick = {
                         if (title.isBlank() || location.isBlank() || employerMobile.isBlank()) {
                             Toast.makeText(context, "Please fill in Title, Location, and Mobile Number", Toast.LENGTH_SHORT).show()
@@ -381,7 +384,8 @@ fun PostJobScreen(
                     Text(
                         text = "📢 Post Job Now",
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
                 }
             }

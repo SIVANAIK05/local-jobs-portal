@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,7 +80,9 @@ fun KaamSetuHeader(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding(),
         color = CreamBackground.copy(alpha = 0.95f),
         shadowElevation = 0.dp
     ) {
@@ -134,15 +138,14 @@ fun KaamSetuHeader(
             ) {
                 // Top-Right Role Change Pill Button
                 Surface(
+                    onClick = onToggleRole,
                     shape = RoundedCornerShape(20.dp),
                     color = SageSurface,
                     border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
-                    modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                    modifier = Modifier.heightIn(min = 36.dp)
                 ) {
                     Row(
-                        modifier = Modifier
-                            .clickable { onToggleRole() }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -151,7 +154,7 @@ fun KaamSetuHeader(
                             tint = ForestGreen,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
                         Text(
                             text = currentRole.label,
                             fontSize = 12.sp,

@@ -385,7 +385,10 @@ fun WorkerScreen(
             StaggeredAnimatedEntry(index = 7) {
                 Button(
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ForestGreen,
+                        contentColor = Color.White
+                    ),
                     onClick = {
                         if (name.isBlank() || mobile.length != 10 || skill.isBlank() || location.isBlank()) {
                             message = "Please fill all required fields correctly (10-digit mobile number)."
@@ -423,7 +426,8 @@ fun WorkerScreen(
                     Text(
                         text = "💾 Save Worker Profile",
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
                 }
             }
