@@ -2,34 +2,38 @@ package com.example.localworkconnect.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Modern Professional Palette — Deep Slate, Emerald/Teal, & Warm Amber
-val TealPrimary = Color(0xFF0F766E)
-val TealPrimaryLight = Color(0xFF2DD4BF)
-val TealContainerLight = Color(0xFFCCFBF1)
-val TealContainerDark = Color(0xFF134E4A)
+// KaamSetu Palette — Exact Tokens from Figma Template
+val ForestGreen = Color(0xFF173B2A)
+val ForestGreenLight = Color(0xFF2F6042)
+val FoliageGreen = Color(0xFF4F7C51)
+val FoliageGreenMuted = Color(0xFF568059)
 
-val BlueSecondary = Color(0xFF0284C7)
-val BlueSecondaryLight = Color(0xFF38BDF8)
-val BlueContainerLight = Color(0xFFE0F2FE)
-val BlueContainerDark = Color(0xFF0369A1)
+val HarvestGold = Color(0xFFE7B850)
+val HarvestGoldAccent = Color(0xFFE2B651)
+val HarvestGoldLight = Color(0xFFF3E9CC)
+val HarvestGoldMuted = Color(0xFFEFC866)
 
-val AmberAccent = Color(0xFFD97706)
-val AmberAccentLight = Color(0xFFFBBF24)
-val AmberContainerLight = Color(0xFFFEF3C7)
-val AmberContainerDark = Color(0xFF78350F)
+val Terracotta = Color(0xFFD76842)
+val TerracottaDark = Color(0xFFB95636)
+val TerracottaLight = Color(0xFFFDE9DF)
 
-// Neutrals - Slate Grays
-val Slate900 = Color(0xFF0F172A)
-val Slate800 = Color(0xFF1E293B)
-val Slate700 = Color(0xFF334155)
-val Slate600 = Color(0xFF475569)
-val Slate400 = Color(0xFF94A3B8)
-val Slate200 = Color(0xFFE2E8F0)
-val Slate100 = Color(0xFFF1F5F9)
-val Slate50 = Color(0xFFF8FAFC)
+val CreamBackground = Color(0xFFF8F6EE)
+val CreamBackgroundAlt = Color(0xFFF6F3E9)
+val CreamSurface = Color(0xFFFBFCF8)
+val SageSurface = Color(0xFFEDF2E7)
+val SageSurfaceLight = Color(0xFFF2F5ED)
 
-// Gradients
-val EmeraldGradientStart = Color(0xFF059669)
-val EmeraldGradientEnd = Color(0xFF0D9488)
-val WorkerBadgeColor = Color(0xFF0284C7)
-val EmployerBadgeColor = Color(0xFF059669)
+val BorderLight = Color(0xFFE1E4DA)
+val BorderSubtle = Color(0xFFDFE2D5)
+val BorderInput = Color(0xFFD8DDD2)
+
+val TextForest = Color(0xFF173B2A)
+val TextMuted = Color(0xFF6E786F)
+val TextSubtle = Color(0xFF748077)
+val TextPlaceholder = Color(0xFF9DA59D)
+
+// Dark theme complement
+val ForestGreenDark = Color(0xFF1E4834)
+val DarkBackground = Color(0xFF10241A)
+val DarkSurface = Color(0xFF183B2A)
+val DarkSurfaceVariant = Color(0xFF224B37)

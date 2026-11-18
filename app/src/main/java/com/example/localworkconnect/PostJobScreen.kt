@@ -7,6 +7,7 @@ import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +58,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
-import com.example.localworkconnect.ui.theme.TealPrimary
+import com.example.localworkconnect.ui.theme.BorderLight
+import com.example.localworkconnect.ui.theme.CreamBackground
+import com.example.localworkconnect.ui.theme.FoliageGreen
+import com.example.localworkconnect.ui.theme.ForestGreen
+import com.example.localworkconnect.ui.theme.SageSurface
+import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -87,7 +94,7 @@ fun PostJobScreen(
         try {
             ttsEngine = TextToSpeech(context.applicationContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    // Ready
+                    ttsEngine?.language = Locale.getDefault()
                 }
             }
         } catch (_: Exception) {}
@@ -147,7 +154,8 @@ fun PostJobScreen(
                     Text(
                         "📢 Post a New Job",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp
+                        fontSize = 19.sp,
+                        color = TextForest
                     )
                 },
                 navigationIcon = {
@@ -155,15 +163,16 @@ fun PostJobScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = TextForest
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = CreamBackground
                 )
             )
-        }
+        },
+        containerColor = CreamBackground
     ) { padding ->
         Column(
             modifier = Modifier
@@ -173,12 +182,11 @@ fun PostJobScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Voice Guidance Card
+            // Voice Guidance Card matching KaamSetu
             StaggeredAnimatedEntry(index = 0) {
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = SageSurface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -188,7 +196,7 @@ fun PostJobScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = TealPrimary,
+                            color = ForestGreen,
                             modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -204,10 +212,10 @@ fun PostJobScreen(
                         Spacer(modifier = Modifier.width(12.dp))
 
                         Text(
-                            text = "Tap any mic icon to dictate details by voice!",
+                            text = "Tap mic icon on any field to speak details!",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = ForestGreen,
                             modifier = Modifier.weight(1f)
                         )
 
@@ -217,7 +225,7 @@ fun PostJobScreen(
                             Icon(
                                 Icons.AutoMirrored.Filled.VolumeUp,
                                 contentDescription = "Listen Guidance",
-                                tint = TealPrimary
+                                tint = ForestGreen
                             )
                         }
                     }
@@ -229,12 +237,12 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Job Title (e.g. Masonry, Painting)") },
+                    label = { Text("Job Title (e.g. Masonry, Painting)", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("title", "Speak the job title") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Title", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Title", tint = ForestGreen)
                         }
                     }
                 )
@@ -245,12 +253,12 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = categorySkill,
                     onValueChange = { categorySkill = it },
-                    label = { Text("Required Skill (e.g. Painter, Carpenter)") },
+                    label = { Text("Required Skill (e.g. Painter, Carpenter)", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("categorySkill", "Speak required skill") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Skill", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Skill", tint = ForestGreen)
                         }
                     }
                 )
@@ -261,13 +269,13 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = wage,
                     onValueChange = { wage = it },
-                    label = { Text("Daily Wage (e.g. ₹600/day)") },
+                    label = { Text("Daily Wage (e.g. ₹600/day)", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("wage", "Speak daily wage amount") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Wage", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Wage", tint = ForestGreen)
                         }
                     }
                 )
@@ -278,12 +286,12 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = location,
                     onValueChange = { location = it },
-                    label = { Text("Job Location / Village / City") },
+                    label = { Text("Job Location / Village / City", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("location", "Speak job location") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Location", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Location", tint = ForestGreen)
                         }
                     }
                 )
@@ -294,12 +302,12 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Job Description / Work details") },
+                    label = { Text("Job Description / Work details", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("description", "Speak job description") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Description", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Description", tint = ForestGreen)
                         }
                     }
                 )
@@ -310,12 +318,12 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = employerName,
                     onValueChange = { employerName = it },
-                    label = { Text("Your Name (Employer)") },
+                    label = { Text("Your Name (Employer)", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("employerName", "Speak your name") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Employer Name", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Employer Name", tint = ForestGreen)
                         }
                     }
                 )
@@ -326,13 +334,13 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = employerMobile,
                     onValueChange = { employerMobile = it },
-                    label = { Text("Mobile Number") },
+                    label = { Text("Mobile Number", color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("employerMobile", "Speak mobile number") }) {
-                            Icon(Icons.Default.Mic, contentDescription = "Voice Mobile", tint = TealPrimary)
+                            Icon(Icons.Default.Mic, contentDescription = "Voice Mobile", tint = ForestGreen)
                         }
                     }
                 )
@@ -344,7 +352,7 @@ fun PostJobScreen(
             StaggeredAnimatedEntry(index = 8) {
                 Button(
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary),
+                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
                     onClick = {
                         if (title.isBlank() || location.isBlank() || employerMobile.isBlank()) {
                             Toast.makeText(context, "Please fill in Title, Location, and Mobile Number", Toast.LENGTH_SHORT).show()
@@ -368,11 +376,11 @@ fun PostJobScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(54.dp)
                 ) {
                     Text(
                         text = "📢 Post Job Now",
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }

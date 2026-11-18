@@ -1,43 +1,60 @@
-# SPEC.md — UI Modernization, Onload Animations & Viewer Perspective
+# SPEC.md — KaamSetu Figma UI Implementation
 
 > **Status**: `FINALIZED`
 >
-> ⚠️ **Planning Lock**: Requirements confirmed with user choices. Implementation enabled.
+> ⚠️ **Planning Lock**: Spec confirmed with user. Implementation in progress.
 
 ## Vision
-Transform **Local Work Connect** into a modern, polished mobile experience featuring a "Modern Professional" visual theme (deep slate & vibrant emerald/teal), fluid staggered on-load/on-open animations across all screens and cards, and an intuitive **Viewer Perspective** mode that allows anyone to seamlessly switch and experience the app through both the Worker and Employer viewpoints.
+Transform the Local Work Connect app to match the visual and structural design from the **KaamSetu** Figma prototype ([elude-done-61752832.figma.site](https://elude-done-61752832.figma.site/)):
+- Deep Forest Green (`#173b2a`), Warm Harvest Gold (`#e7b850`), Paper Cream (`#f8f6ee`), and Terracotta (`#d76842`) design system.
+- Clean role switching icon/pill strictly located at the **top right** of the app header (removing any repetitive two-role selection blocks from the active dashboard).
+- Full preservation and enhancement of the existing **Voice Assistant** (Speech-to-Text voice search, voice dictation on forms, and Text-to-Speech audio readouts).
+- Floating 4-tab bottom navigation bar (`Home`, `Jobs`, `Activity`, `Profile`).
+- High-fidelity job and worker cards matching the Figma layout (meta items: distance, location, daily wage, category tag, urgent badge, audio playback button, and 1-tap call/apply actions).
 
-## Goals
-1. **Modern Professional Design System** — Overhaul theme, color palette, surface styling, elevated card containers, gradient hero banners, and rounded typography.
-2. **On-Load & On-Open Animation Suite** — Implement staggered entrance animations (fade-in, slide-up, scale) when screens and items load, along with smooth transitions between views.
-3. **Viewer Perspective Controller** — Introduce a top-level perspective switcher (Worker Perspective 👷 ↔ Employer Perspective 🏢) accessible across the app, enabling instant switching without losing workflow context.
-4. **Enhanced Screen Layouts** — Upgrade `HomeScreen`, `WorkerDashboardScreen`, `EmployerDashboardScreen`, `FindJobsScreen`, `EmployerScreen`, `PostJobScreen`, and `WorkerScreen` to integrate the modern aesthetic and animated transitions.
+## Core Requirements & Scope
 
-## Non-Goals (Out of Scope)
-- Replacing the underlying Room database schema (`Job`, `Worker`, `JobApplication`).
-- Backend cloud syncing or authentication integrations (preserving local offline-first architecture).
+1. **Brand Identity & Theme Tokens:**
+   - App Name: KaamSetu (Local Work Connect) with tagline "Work • Dignity • Growth".
+   - Colors:
+     - `ForestGreen` = `#173b2a` (Primary dark)
+     - `ForestGreenLight` = `#2f6042` / `#4f7c51`
+     - `HarvestGold` = `#e7b850` / `#efc866` (Tertiary / highlights)
+     - `Terracotta` = `#d76842` / `#b95636` (Urgent badges / alerts)
+     - `CreamBackground` = `#f8f6ee` / `#f6f3e9`
+     - `SageSurface` = `#ffffff` with `#e1e4da` / `#dfe2d5` borders
+     - `TextDark` = `#173b2a`, `TextMuted` = `#6e786f`
 
-## Constraints
-- Must compile against Android SDK 37 using Jetpack Compose BOM 2026.02.01.
-- Zero breaking changes to existing Room DAO operations and queries.
-- Clean 60+ FPS animation performance on mid-tier mobile hardware.
+2. **Top App Bar with Role Switcher at Top Right:**
+   - Displays brand logo & title on the left.
+   - At the top right: Clean Role Switcher button (e.g. swap icon + "Worker" / "Employer") to instantly toggle between Worker Mode and Employer Mode.
+   - No redundant dual-role cards inside the dashboard view.
+
+3. **Floating Bottom Navigation Bar:**
+   - 4 Tabs: `Home` (Dashboard), `Jobs` (Find Jobs / Manage Jobs), `Activity` (Applications & calls), `Profile` (Worker/Employer profile).
+
+4. **Preservation of Voice Assistant:**
+   - Speech Recognition via Android `RecognizerIntent` preserved for:
+     - Finding jobs by voice
+     - Searching workers by voice
+     - Dictating job posting fields
+     - Dictating worker registration fields
+   - Text-to-Speech (TTS) preserved for reading out job/worker details and audio instructions.
+   - Prominent "Need help? Ask by voice" banner inspired by the Figma design with prompt examples.
+
+5. **Worker Dashboard View:**
+   - Greeting ("Good morning, Raju • Find work near you")
+   - Voice assistant banner
+   - Jobs feed with categories, distance, wage, urgent badges, sound readout, and call/apply actions.
+   - Weekly work summary widget.
+
+6. **Employer Dashboard View:**
+   - Overview metrics (`Active jobs`, `Responses`, `Workers nearby`)
+   - `+ Post a new job` action
+   - Verified workers directory.
 
 ## Success Criteria
-- [ ] Modern design tokens (Deep Slate `#0F172A`, Vibrant Emerald `#10B981`, Teal `#0D9488`, Slate surfaces `#1E293B`, Warm accent `#F59E0B`) implemented in `Color.kt` and `Theme.kt`.
-- [ ] Staggered on-load entrance animation component (`StaggeredAnimatedEntry` / animated item sequence) deployed across screens.
-- [ ] Viewer Perspective switcher cleanly integrated into the navigation bar / header, allowing instant toggle between Worker & Employer views.
-- [ ] Full app compiles cleanly with `./gradlew assembleDebug` and installs/runs on connected device with proof screenshots.
-
-## Technical Requirements
-
-| Requirement | Priority | Notes |
-|-------------|----------|-------|
-| Modern Professional Color & Theme | Must-have | Deep slate & emerald palette in Material 3 |
-| Staggered On-Load Animations | Must-have | Cards, headers, and action buttons slide & fade in on load |
-| Viewer Perspective Mode | Must-have | Segmented perspective switcher (Worker ↔ Employer) |
-| Screen Transitions | Should-have | `AnimatedContent` crossfade/slide when navigating |
-| Card & Button Micro-Interactions | Should-have | Rounded corners, elevation shadows, gradient touches |
-
----
-
-*Last updated: 2026-11-17*
+- [ ] Theme tokens and colors match KaamSetu Figma specifications.
+- [ ] Top-right role switcher seamlessly toggles perspective.
+- [ ] Voice Assistant features remain 100% functional across search, forms, and TTS.
+- [ ] Clean compilation with `./gradlew assembleDebug` and verification on connected phone.

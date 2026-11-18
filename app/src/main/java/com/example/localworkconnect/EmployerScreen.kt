@@ -8,6 +8,8 @@ import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +30,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Person
@@ -40,7 +41,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -58,14 +58,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
-import com.example.localworkconnect.ui.theme.BlueSecondary
-import com.example.localworkconnect.ui.theme.TealPrimary
+import com.example.localworkconnect.ui.theme.BorderLight
+import com.example.localworkconnect.ui.theme.CreamBackground
+import com.example.localworkconnect.ui.theme.FoliageGreen
+import com.example.localworkconnect.ui.theme.ForestGreen
+import com.example.localworkconnect.ui.theme.HarvestGoldAccent
+import com.example.localworkconnect.ui.theme.SageSurface
+import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -131,7 +138,7 @@ fun EmployerScreen(
             }
             voiceLauncher.launch(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "Voice input not supported on this device", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Voice input not supported", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -150,9 +157,10 @@ fun EmployerScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "👥 Available Workers",
+                        "👥 Local Workers Directory",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp
+                        fontSize = 19.sp,
+                        color = TextForest
                     )
                 },
                 navigationIcon = {
@@ -160,16 +168,16 @@ fun EmployerScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = TextForest
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = CreamBackground
                 )
             )
-        }
+        },
+        containerColor = CreamBackground
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -186,19 +194,19 @@ fun EmployerScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        label = { Text("Search by Skill or Location") },
+                        label = { Text("Search by Skill or Location", color = TextMuted) },
                         shape = RoundedCornerShape(16.dp),
                         leadingIcon = {
                             Icon(
                                 Icons.Default.Search,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = ForestGreen
                             )
                         },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear Search")
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear Search", tint = TextMuted)
                                 }
                             }
                         },
@@ -209,14 +217,14 @@ fun EmployerScreen(
 
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = ForestGreen,
                         modifier = Modifier.size(52.dp)
                     ) {
                         IconButton(onClick = { launchVoiceSearch() }) {
                             Icon(
                                 Icons.Default.Mic,
                                 contentDescription = "Voice Search",
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = Color.White
                             )
                         }
                     }
@@ -234,14 +242,14 @@ fun EmployerScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                        color = SageSurface
                     ) {
                         Text(
                             text = "${workersList.size} Worker(s) Found",
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            fontSize = 12.sp,
+                            color = ForestGreen,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
 
@@ -255,7 +263,7 @@ fun EmployerScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.VolumeUp,
                             contentDescription = "Read count aloud",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = ForestGreen
                         )
                     }
                 }
@@ -272,11 +280,10 @@ fun EmployerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Card(
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                     ) {
                         Column(
@@ -285,7 +292,7 @@ fun EmployerScreen(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                color = SageSurface,
                                 modifier = Modifier.size(60.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -297,16 +304,16 @@ fun EmployerScreen(
                                 text = "No Workers Registered Yet",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = TextForest
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = if (searchQuery.isNotEmpty())
                                     "No workers matched '$searchQuery'. Try clearing your search query."
                                 else
-                                    "No workers have registered yet. Switch to Worker View to register a profile!",
+                                    "No workers have registered yet. Switch to Worker Mode to register a profile!",
                                 fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                                color = TextMuted
                             )
                         }
                     }
@@ -317,174 +324,154 @@ fun EmployerScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     itemsIndexed(workersList) { index, worker ->
-                        StaggeredAnimatedEntry(index = index + 2, baseDelayMillis = 50) {
-                            WorkerCard(
-                                worker = worker,
-                                onCall = {
-                                    val intent = Intent(Intent.ACTION_DIAL).apply {
-                                        data = Uri.parse("tel:${worker.mobile}")
+                        StaggeredAnimatedEntry(index = index + 2, baseDelayMillis = 40) {
+                            Card(
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(18.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = SageSurface,
+                                                modifier = Modifier.size(42.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        Icons.Default.Person,
+                                                        contentDescription = null,
+                                                        tint = ForestGreen,
+                                                        modifier = Modifier.size(24.dp)
+                                                    )
+                                                }
+                                            }
+
+                                            Spacer(modifier = Modifier.width(12.dp))
+
+                                            Text(
+                                                text = worker.name,
+                                                fontSize = 17.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextForest
+                                            )
+                                        }
+
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = SageSurface
+                                        ) {
+                                            Text(
+                                                text = worker.skill.uppercase(),
+                                                fontWeight = FontWeight.Bold,
+                                                color = FoliageGreen,
+                                                fontSize = 11.sp,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                            )
+                                        }
                                     }
-                                    try {
-                                        context.startActivity(intent)
-                                    } catch (_: Exception) {
-                                        Toast.makeText(context, "Unable to launch phone dialer", Toast.LENGTH_SHORT).show()
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            Icons.Default.LocationOn,
+                                            contentDescription = null,
+                                            tint = FoliageGreen,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "Location: ${worker.location}",
+                                            fontSize = 13.sp,
+                                            color = TextMuted
+                                        )
                                     }
-                                },
-                                onListen = {
-                                    val textToRead = "Worker Name: ${worker.name}. Skill: ${worker.skill}. Location: ${worker.location}. Expected daily wage: ${worker.wage} rupees. Phone number: ${worker.mobile}"
-                                    speak(textToRead)
+
+                                    if (worker.experience.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = "Experience: ${worker.experience}",
+                                            fontSize = 13.sp,
+                                            color = TextMuted
+                                        )
+                                    }
+
+                                    if (worker.wage.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = "💰 Expected Wage: ₹${worker.wage} / day",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = ForestGreen
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                val textToRead = "Worker Name: ${worker.name}. Skill: ${worker.skill}. Location: ${worker.location}. Expected daily wage: ${worker.wage} rupees. Phone number: ${worker.mobile}"
+                                                speak(textToRead)
+                                            },
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Filled.VolumeUp,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Listen", fontWeight = FontWeight.Bold, color = TextForest)
+                                        }
+
+                                        Button(
+                                            onClick = {
+                                                val intent = Intent(Intent.ACTION_DIAL).apply {
+                                                    data = Uri.parse("tel:${worker.mobile}")
+                                                }
+                                                try {
+                                                    context.startActivity(intent)
+                                                } catch (_: Exception) {
+                                                    Toast.makeText(context, "Dialer unavailable", Toast.LENGTH_SHORT).show()
+                                                }
+                                            },
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1.3f),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = ForestGreen
+                                            )
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Call,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Call Worker", fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
-                            )
+                            }
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun WorkerCard(
-    worker: Worker,
-    onCall: () -> Unit,
-    onListen: () -> Unit
-) {
-    Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = CircleShape,
-                        color = BlueSecondary.copy(alpha = 0.12f),
-                        modifier = Modifier.size(42.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Default.Person,
-                                contentDescription = null,
-                                tint = BlueSecondary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Text(
-                        text = worker.name,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = TealPrimary.copy(alpha = 0.12f)
-                ) {
-                    Text(
-                        text = "🛠️ ${worker.skill}",
-                        fontWeight = FontWeight.Bold,
-                        color = TealPrimary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.LocationOn,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "Location: ${worker.location}",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (worker.experience.isNotBlank()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Experience: ${worker.experience}",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (worker.wage.isNotBlank()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                ) {
-                    Text(
-                        text = "💰 Expected Wage: ₹${worker.wage} / day",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedButton(
-                    onClick = onListen,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = null,
-                        modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Listen", fontWeight = FontWeight.SemiBold)
-                }
-
-                Button(
-                    onClick = onCall,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1.3f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = TealPrimary
-                    )
-                ) {
-                    Icon(
-                        Icons.Default.Call,
-                        contentDescription = null,
-                        modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Call ${worker.mobile}", fontWeight = FontWeight.Bold)
                 }
             }
         }

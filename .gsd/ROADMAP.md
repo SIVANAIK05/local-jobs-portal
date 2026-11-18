@@ -1,61 +1,39 @@
 ---
-milestone: UI Refresh, Animations & Viewer Perspective
-version: 1.1.0
-updated: 2026-11-17T20:23:00+05:30
+milestone: KaamSetu Figma Implementation
+version: 1.2.0
+updated: 2026-11-18T11:01:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 1 - Modern Professional Theme Foundation
+> **Current Phase:** Phase 1 - KaamSetu Theme & Design Tokens
 > **Status:** executing
-
-## Must-Haves (from SPEC)
-
-- [ ] Modern Professional design system (Deep Slate & Vibrant Emerald/Teal palette)
-- [ ] Staggered on-load entrance animations for screens, cards, and buttons
-- [ ] Viewer Perspective mode toggle (Worker 👷 ↔ Employer 🏢)
-- [ ] Fluid screen transition animations via `AnimatedContent`
-- [ ] Clean compilation and verification on device
-
----
 
 ## Phases
 
-### Phase 1: Modern Professional Theme Foundation
+### Phase 1: KaamSetu Theme & Design Tokens
 **Status:** 🔄 In Progress
-**Objective:** Define modern color tokens, elevation styles, typography, and card shapes.
+**Objective:** Implement Figma palette (Forest Green `#173b2a`, Cream `#f8f6ee`, Harvest Gold `#e7b850`, Terracotta `#d76842`).
 **Tasks:**
-- [ ] Task 1.1: Update `Color.kt` and `Theme.kt` with Deep Slate, Emerald/Teal accents, and dark/light color schemes.
+- [ ] Task 1.1: Update `Color.kt` and `Theme.kt` with exact Figma color tokens.
 
----
-
-### Phase 2: Animation Utilities & Entrance System
+### Phase 2: Navigation, Header & Bottom Bar
 **Status:** ⬜ Not Started
-**Objective:** Build reusable staggered entry animation components and transitions.
+**Objective:** Build Figma top header with top-right role switcher icon and floating 4-tab bottom navigation bar.
 **Tasks:**
-- [ ] Task 2.1: Create `AnimationUtils.kt` with `StaggeredAnimatedEntry`, `FadeSlideEntry`, and interaction effects.
+- [ ] Task 2.1: Implement `KaamSetuHeader` with top-right role switch action and `KaamSetuBottomNav`.
+- [ ] Task 2.2: Refactor `MainActivity.kt` to house the floating nav and active role state.
 
----
-
-### Phase 3: Viewer Perspective & Animated Navigation
-**Status:** 🔄 In Progress
-**Objective:** Add persistent Perspective Switcher and wrap screen transitions in `AnimatedContent`.
-**Tasks:**
-- [ ] Task 3.1: Refactor `MainActivity.kt` with `PerspectiveSwitcherBar`, dynamic perspective state, and animated transitions.
-
----
-
-### Phase 4: Refined Screens with Animated Cards
+### Phase 3: Worker & Employer Dashboards (Figma Layouts + Voice Assistant)
 **Status:** ⬜ Not Started
-**Objective:** Upgrade dashboard and detail screens to utilize the new design tokens and staggered animations.
+**Objective:** Upgrade `WorkerDashboardScreen`, `EmployerDashboardScreen`, `FindJobsScreen`, `EmployerScreen`, `PostJobScreen`, and `WorkerScreen`.
 **Tasks:**
-- [ ] Task 4.1: Modernize `HomeScreen`, `WorkerDashboardScreen`, and `EmployerDashboardScreen`.
-- [ ] Task 4.2: Modernize `FindJobsScreen`, `EmployerScreen`, `PostJobScreen`, and `WorkerScreen`.
+- [ ] Task 3.1: Upgrade Worker Dashboard with voice banner, weekly summary, and Figma job cards while preserving STT and TTS.
+- [ ] Task 3.2: Upgrade Employer Dashboard with metrics cards, worker directory, and post job flow.
+- [ ] Task 3.3: Ensure search & forms retain voice dictation and TTS readouts.
 
----
-
-### Phase 5: Empirical Verification & Device Deployment
+### Phase 4: Build, Test & Device Verification
 **Status:** ⬜ Not Started
-**Objective:** Build debug APK, verify zero compilation errors, install to device, and capture visual proof.
+**Objective:** Assemble debug APK, install on connected phone, capture screenshots, and commit atomically.
 **Tasks:**
-- [ ] Task 5.1: Execute `assembleDebug`, install APK, and capture device screenshot proof.
+- [ ] Task 4.1: `./gradlew assembleDebug`, install via ADB, capture screenshots, and commit.

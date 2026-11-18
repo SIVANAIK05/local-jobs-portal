@@ -33,11 +33,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.localworkconnect.ui.theme.BlueSecondary
-import com.example.localworkconnect.ui.theme.Slate200
-import com.example.localworkconnect.ui.theme.Slate700
-import com.example.localworkconnect.ui.theme.Slate900
-import com.example.localworkconnect.ui.theme.TealPrimary
+import com.example.localworkconnect.ui.theme.BorderLight
+import com.example.localworkconnect.ui.theme.FoliageGreen
+import com.example.localworkconnect.ui.theme.ForestGreen
+import com.example.localworkconnect.ui.theme.HarvestGold
+import com.example.localworkconnect.ui.theme.SageSurface
+import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.ui.theme.TextMuted
 
 enum class AppPerspective(val label: String, val iconText: String) {
     WORKER("Worker", "👷"),
@@ -45,7 +47,7 @@ enum class AppPerspective(val label: String, val iconText: String) {
 }
 
 /**
- * Modern Perspective Switcher Bar providing 1-tap switching between Worker & Employer viewpoints.
+ * Modern Perspective Switcher Bar styled with KaamSetu design tokens.
  */
 @Composable
 fun PerspectiveSwitcherBar(
@@ -58,8 +60,9 @@ fun PerspectiveSwitcherBar(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
-        tonalElevation = 3.dp
+        color = SageSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -73,7 +76,7 @@ fun PerspectiveSwitcherBar(
                 Icon(
                     imageVector = Icons.Default.Visibility,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = ForestGreen,
                     modifier = Modifier.padding(end = 6.dp)
                 )
                 Text(
@@ -81,7 +84,7 @@ fun PerspectiveSwitcherBar(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = ForestGreen
                 )
             }
 
@@ -93,20 +96,20 @@ fun PerspectiveSwitcherBar(
                     .fillMaxWidth()
                     .height(44.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), CircleShape)
+                    .background(Color.White)
+                    .border(1.dp, BorderLight, CircleShape)
                     .padding(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Worker Option
                 val workerSelected = currentPerspective == AppPerspective.WORKER
                 val workerBgColor by animateColorAsState(
-                    targetValue = if (workerSelected) BlueSecondary else Color.Transparent,
+                    targetValue = if (workerSelected) ForestGreen else Color.Transparent,
                     animationSpec = tween(durationMillis = 250),
                     label = "workerBg"
                 )
                 val workerTextColor by animateColorAsState(
-                    targetValue = if (workerSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    targetValue = if (workerSelected) Color.White else TextMuted,
                     animationSpec = tween(durationMillis = 250),
                     label = "workerText"
                 )
@@ -140,12 +143,12 @@ fun PerspectiveSwitcherBar(
                 // Employer Option
                 val employerSelected = currentPerspective == AppPerspective.EMPLOYER
                 val employerBgColor by animateColorAsState(
-                    targetValue = if (employerSelected) TealPrimary else Color.Transparent,
+                    targetValue = if (employerSelected) FoliageGreen else Color.Transparent,
                     animationSpec = tween(durationMillis = 250),
                     label = "employerBg"
                 )
                 val employerTextColor by animateColorAsState(
-                    targetValue = if (employerSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    targetValue = if (employerSelected) Color.White else TextMuted,
                     animationSpec = tween(durationMillis = 250),
                     label = "employerText"
                 )

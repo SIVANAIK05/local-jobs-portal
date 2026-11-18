@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -40,7 +42,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -66,10 +67,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
-import com.example.localworkconnect.ui.bounceClick
-import com.example.localworkconnect.ui.theme.AmberAccent
-import com.example.localworkconnect.ui.theme.BlueSecondary
-import com.example.localworkconnect.ui.theme.TealPrimary
+import com.example.localworkconnect.ui.theme.BorderLight
+import com.example.localworkconnect.ui.theme.BorderSubtle
+import com.example.localworkconnect.ui.theme.CreamBackground
+import com.example.localworkconnect.ui.theme.FoliageGreen
+import com.example.localworkconnect.ui.theme.ForestGreen
+import com.example.localworkconnect.ui.theme.HarvestGoldAccent
+import com.example.localworkconnect.ui.theme.SageSurface
+import com.example.localworkconnect.ui.theme.Terracotta
+import com.example.localworkconnect.ui.theme.TerracottaLight
+import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -97,7 +105,7 @@ fun FindJobsScreen(
         try {
             ttsEngine = TextToSpeech(context.applicationContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    // Ready
+                    ttsEngine?.language = Locale.getDefault()
                 }
             }
         } catch (_: Exception) {}
@@ -135,7 +143,7 @@ fun FindJobsScreen(
         }
         try {
             speechLauncher.launch(intent)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Toast.makeText(context, "Voice input not supported", Toast.LENGTH_SHORT).show()
         }
     }
@@ -155,9 +163,10 @@ fun FindJobsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "🔍 Find & Apply for Jobs",
+                        "🔍 Find Local Jobs",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp
+                        fontSize = 19.sp,
+                        color = TextForest
                     )
                 },
                 navigationIcon = {
@@ -165,15 +174,16 @@ fun FindJobsScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = TextForest
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = CreamBackground
                 )
             )
-        }
+        },
+        containerColor = CreamBackground
     ) { padding ->
         Column(
             modifier = Modifier
@@ -186,28 +196,28 @@ fun FindJobsScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    label = { Text("Search Job, Skill or Location") },
+                    label = { Text("Search Job, Skill or Location", color = TextMuted) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     leadingIcon = {
                         Icon(
                             Icons.Default.Search,
                             contentDescription = "Search",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = ForestGreen
                         )
                     },
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear", tint = TextMuted)
                                 }
                             }
                             IconButton(onClick = { startVoiceSearch() }) {
                                 Icon(
                                     Icons.Default.Mic,
                                     contentDescription = "Voice Search",
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = ForestGreen
                                 )
                             }
                         }
@@ -227,7 +237,7 @@ fun FindJobsScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = SageSurface,
                             modifier = Modifier.size(64.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -239,13 +249,13 @@ fun FindJobsScreen(
                             text = "No jobs found.",
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = TextForest
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Try another skill query or switch to Employer View to post one!",
                             fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                            color = TextMuted
                         )
                     }
                 }
@@ -255,22 +265,190 @@ fun FindJobsScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     itemsIndexed(jobsList) { index, job ->
-                        StaggeredAnimatedEntry(index = index + 1, baseDelayMillis = 50) {
-                            JobItemCard(
-                                job = job,
-                                onReadOut = {
-                                    speak("Job title: ${job.title}. Location: ${job.location}. Daily wage: ${job.wage}. Employer name: ${job.employerName}.")
-                                },
-                                onCall = {
-                                    val intent = Intent(Intent.ACTION_DIAL).apply {
-                                        data = Uri.parse("tel:${job.employerMobile}")
+                        StaggeredAnimatedEntry(index = index + 1, baseDelayMillis = 40) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(18.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(8.dp),
+                                                    color = SageSurface
+                                                ) {
+                                                    Text(
+                                                        text = job.categorySkill.uppercase(),
+                                                        fontSize = 10.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        letterSpacing = 1.sp,
+                                                        color = FoliageGreen,
+                                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                    )
+                                                }
+
+                                                Surface(
+                                                    shape = RoundedCornerShape(8.dp),
+                                                    color = TerracottaLight
+                                                ) {
+                                                    Text(
+                                                        text = "URGENT",
+                                                        fontSize = 9.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Terracotta,
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                            }
+
+                                            Spacer(modifier = Modifier.height(6.dp))
+
+                                            Text(
+                                                text = job.title,
+                                                fontSize = 17.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextForest,
+                                                lineHeight = 22.sp
+                                            )
+
+                                            Text(
+                                                text = "Posted by ${job.employerName}",
+                                                fontSize = 12.sp,
+                                                color = TextMuted
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = {
+                                                speak("Job title: ${job.title}. Location: ${job.location}. Daily wage: ${job.wage}. Employer name: ${job.employerName}.")
+                                            },
+                                            modifier = Modifier
+                                                .size(38.dp)
+                                                .clip(CircleShape)
+                                                .background(CreamBackground)
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Filled.VolumeUp,
+                                                contentDescription = "Read Details",
+                                                tint = ForestGreen,
+                                                modifier = Modifier.size(19.dp)
+                                            )
+                                        }
                                     }
-                                    context.startActivity(intent)
-                                },
-                                onApply = {
-                                    selectedJobForApply = job
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
+                                            .padding(10.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(
+                                                    Icons.Default.LocationOn,
+                                                    contentDescription = null,
+                                                    tint = FoliageGreen,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text(
+                                                    text = job.location,
+                                                    fontSize = 12.sp,
+                                                    color = TextForest
+                                                )
+                                            }
+
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(
+                                                    Icons.Default.Payments,
+                                                    contentDescription = null,
+                                                    tint = HarvestGoldAccent,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text(
+                                                    text = job.wage,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = ForestGreen
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    if (job.description.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            text = job.description,
+                                            fontSize = 12.sp,
+                                            color = TextMuted,
+                                            lineHeight = 16.sp
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                val intent = Intent(Intent.ACTION_DIAL).apply {
+                                                    data = Uri.parse("tel:${job.employerMobile}")
+                                                }
+                                                try {
+                                                    context.startActivity(intent)
+                                                } catch (_: Exception) {
+                                                    Toast.makeText(context, "Dialer unavailable", Toast.LENGTH_SHORT).show()
+                                                }
+                                            },
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Call,
+                                                contentDescription = "Call",
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Call", fontWeight = FontWeight.Bold, color = TextForest)
+                                        }
+
+                                        Button(
+                                            onClick = { selectedJobForApply = job },
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1.2f),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = ForestGreen
+                                            )
+                                        ) {
+                                            Text("Apply Now", fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -283,17 +461,19 @@ fun FindJobsScreen(
         AlertDialog(
             onDismissRequest = { selectedJobForApply = null },
             shape = RoundedCornerShape(24.dp),
+            containerColor = Color.White,
             title = {
                 Text(
                     text = "Apply for ${job.title}",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
+                    fontSize = 18.sp,
+                    color = TextForest
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                        color = SageSurface,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -301,7 +481,7 @@ fun FindJobsScreen(
                             text = "💰 Wage: ${job.wage}  •  📍 ${job.location}",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = ForestGreen,
                             modifier = Modifier.padding(10.dp)
                         )
                     }
@@ -331,6 +511,7 @@ fun FindJobsScreen(
             confirmButton = {
                 Button(
                     shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
                     onClick = {
                         if (applicantName.isBlank() || applicantMobile.isBlank()) {
                             Toast.makeText(context, "Please enter Name & Mobile Number", Toast.LENGTH_SHORT).show()
@@ -356,150 +537,9 @@ fun FindJobsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { selectedJobForApply = null }) {
-                    Text("Cancel")
+                    Text("Cancel", color = TextMuted)
                 }
             }
         )
-    }
-}
-
-@Composable
-fun JobItemCard(
-    job: Job,
-    onReadOut: () -> Unit,
-    onCall: () -> Unit,
-    onApply: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = job.title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = onReadOut) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = "Read Details",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (job.categorySkill.isNotBlank()) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = BlueSecondary.copy(alpha = 0.12f)
-                    ) {
-                        Text(
-                            text = "🛠️ ${job.categorySkill}",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = BlueSecondary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-
-                if (job.wage.isNotBlank()) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = TealPrimary.copy(alpha = 0.12f)
-                    ) {
-                        Text(
-                            text = "💰 ${job.wage}",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TealPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.LocationOn,
-                    contentDescription = null,
-                    modifier = Modifier.height(15.dp),
-                    tint = MaterialTheme.colorScheme.outline
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = job.location,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (job.description.isNotBlank()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = job.description,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 18.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onCall,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        Icons.Default.Call,
-                        contentDescription = "Call",
-                        modifier = Modifier.height(17.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Call", fontWeight = FontWeight.SemiBold)
-                }
-
-                Button(
-                    onClick = onApply,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = TealPrimary
-                    )
-                ) {
-                    Text("Apply Now", fontWeight = FontWeight.Bold)
-                }
-            }
-        }
     }
 }

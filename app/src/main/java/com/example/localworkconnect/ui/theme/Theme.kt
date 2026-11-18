@@ -1,57 +1,54 @@
 package com.example.localworkconnect.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TealPrimaryLight,
-    onPrimary = Slate900,
-    primaryContainer = TealContainerDark,
-    onPrimaryContainer = TealContainerLight,
-    secondary = BlueSecondaryLight,
-    onSecondary = Slate900,
-    secondaryContainer = BlueContainerDark,
-    onSecondaryContainer = BlueContainerLight,
-    tertiary = AmberAccentLight,
-    onTertiary = Slate900,
-    tertiaryContainer = AmberContainerDark,
-    onTertiaryContainer = AmberContainerLight,
-    background = Slate900,
-    onBackground = Slate50,
-    surface = Slate800,
-    onSurface = Slate50,
-    surfaceVariant = Slate700,
-    onSurfaceVariant = Slate200,
-    outline = Slate600
+    primary = HarvestGold,
+    onPrimary = ForestGreen,
+    primaryContainer = ForestGreenDark,
+    onPrimaryContainer = HarvestGoldLight,
+    secondary = FoliageGreen,
+    onSecondary = Color.White,
+    secondaryContainer = ForestGreenLight,
+    onSecondaryContainer = SageSurface,
+    tertiary = Terracotta,
+    onTertiary = Color.White,
+    tertiaryContainer = TerracottaDark,
+    onTertiaryContainer = TerracottaLight,
+    background = DarkBackground,
+    onBackground = CreamBackground,
+    surface = DarkSurface,
+    onSurface = CreamBackground,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = HarvestGoldLight,
+    outline = ForestGreenLight
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = TealPrimary,
+    primary = ForestGreen,
     onPrimary = Color.White,
-    primaryContainer = TealContainerLight,
-    onPrimaryContainer = TealContainerDark,
-    secondary = BlueSecondary,
+    primaryContainer = SageSurface,
+    onPrimaryContainer = ForestGreen,
+    secondary = FoliageGreen,
     onSecondary = Color.White,
-    secondaryContainer = BlueContainerLight,
-    onSecondaryContainer = BlueContainerDark,
-    tertiary = AmberAccent,
-    onTertiary = Color.White,
-    tertiaryContainer = AmberContainerLight,
-    onTertiaryContainer = AmberContainerDark,
-    background = Slate50,
-    onBackground = Slate900,
+    secondaryContainer = HarvestGoldLight,
+    onSecondaryContainer = ForestGreen,
+    tertiary = HarvestGold,
+    onTertiary = ForestGreen,
+    tertiaryContainer = TerracottaLight,
+    onTertiaryContainer = TerracottaDark,
+    background = CreamBackground,
+    onBackground = TextForest,
     surface = Color.White,
-    onSurface = Slate900,
-    surfaceVariant = Slate100,
-    onSurfaceVariant = Slate700,
-    outline = Slate200
+    onSurface = TextForest,
+    surfaceVariant = CreamSurface,
+    onSurfaceVariant = TextMuted,
+    outline = BorderLight
 )
 
 @Composable

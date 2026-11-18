@@ -7,6 +7,7 @@ import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -57,7 +57,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
-import com.example.localworkconnect.ui.theme.BlueSecondary
+import com.example.localworkconnect.ui.theme.BorderLight
+import com.example.localworkconnect.ui.theme.CreamBackground
+import com.example.localworkconnect.ui.theme.FoliageGreen
+import com.example.localworkconnect.ui.theme.ForestGreen
+import com.example.localworkconnect.ui.theme.SageSurface
+import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -158,9 +164,10 @@ fun WorkerScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "📝 Worker Registration",
+                        "📝 Worker Profile",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp
+                        fontSize = 19.sp,
+                        color = TextForest
                     )
                 },
                 navigationIcon = {
@@ -168,16 +175,16 @@ fun WorkerScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = TextForest
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = CreamBackground
                 )
             )
-        }
+        },
+        containerColor = CreamBackground
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -190,9 +197,8 @@ fun WorkerScreen(
             // Voice Guidance Card
             StaggeredAnimatedEntry(index = 0) {
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = SageSurface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -205,7 +211,7 @@ fun WorkerScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = BlueSecondary,
+                            color = ForestGreen,
                             modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -221,20 +227,20 @@ fun WorkerScreen(
                         Spacer(modifier = Modifier.width(12.dp))
 
                         Text(
-                            text = "Tap any mic icon to dictate details easily!",
+                            text = "Tap mic icon on any field to dictate!",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = ForestGreen,
                             modifier = Modifier.weight(1f)
                         )
 
                         IconButton(onClick = {
-                            speak("Welcome to worker registration. You can tap the mic icons next to any field to dictate your information by voice.")
+                            speak("Welcome to worker profile. You can tap the mic icons next to any field to dictate your information by voice.")
                         }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.VolumeUp,
                                 contentDescription = "Listen Instructions",
-                                tint = BlueSecondary
+                                tint = ForestGreen
                             )
                         }
                     }
@@ -252,12 +258,12 @@ fun WorkerScreen(
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Full Name") },
+                        label = { Text("Full Name", color = TextMuted) },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { launchVoiceInput("name") }) {
-                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Name", tint = BlueSecondary)
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Name", tint = ForestGreen)
                     }
                 }
             }
@@ -277,13 +283,13 @@ fun WorkerScreen(
                                 mobile = it
                             }
                         },
-                        label = { Text("Mobile Number (10 digits)") },
+                        label = { Text("Mobile Number (10 digits)", color = TextMuted) },
                         shape = RoundedCornerShape(14.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { launchVoiceInput("mobile") }) {
-                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Mobile", tint = BlueSecondary)
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Mobile", tint = ForestGreen)
                     }
                 }
             }
@@ -299,12 +305,12 @@ fun WorkerScreen(
                     OutlinedTextField(
                         value = skill,
                         onValueChange = { skill = it },
-                        label = { Text("Skill (e.g. Carpenter, Electrician, Plumber)") },
+                        label = { Text("Skill (e.g. Carpenter, Electrician, Plumber)", color = TextMuted) },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { launchVoiceInput("skill") }) {
-                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Skill", tint = BlueSecondary)
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Skill", tint = ForestGreen)
                     }
                 }
             }
@@ -320,12 +326,12 @@ fun WorkerScreen(
                     OutlinedTextField(
                         value = experience,
                         onValueChange = { experience = it },
-                        label = { Text("Experience (e.g. 3 years)") },
+                        label = { Text("Experience (e.g. 3 years)", color = TextMuted) },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { launchVoiceInput("experience") }) {
-                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Experience", tint = BlueSecondary)
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Experience", tint = ForestGreen)
                     }
                 }
             }
@@ -341,12 +347,12 @@ fun WorkerScreen(
                     OutlinedTextField(
                         value = location,
                         onValueChange = { location = it },
-                        label = { Text("Village / Town Location") },
+                        label = { Text("Village / Town Location", color = TextMuted) },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { launchVoiceInput("location") }) {
-                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Location", tint = BlueSecondary)
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Location", tint = ForestGreen)
                     }
                 }
             }
@@ -362,13 +368,13 @@ fun WorkerScreen(
                     OutlinedTextField(
                         value = wage,
                         onValueChange = { wage = it },
-                        label = { Text("Expected Daily Wage (₹)") },
+                        label = { Text("Expected Daily Wage (₹)", color = TextMuted) },
                         shape = RoundedCornerShape(14.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { launchVoiceInput("wage") }) {
-                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Wage", tint = BlueSecondary)
+                        Icon(Icons.Default.Mic, contentDescription = "Voice Input Wage", tint = ForestGreen)
                     }
                 }
             }
@@ -379,7 +385,7 @@ fun WorkerScreen(
             StaggeredAnimatedEntry(index = 7) {
                 Button(
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BlueSecondary),
+                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
                     onClick = {
                         if (name.isBlank() || mobile.length != 10 || skill.isBlank() || location.isBlank()) {
                             message = "Please fill all required fields correctly (10-digit mobile number)."
@@ -412,11 +418,11 @@ fun WorkerScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(54.dp)
                 ) {
                     Text(
                         text = "💾 Save Worker Profile",
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -426,9 +432,9 @@ fun WorkerScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = message,
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = ForestGreen
                 )
             }
         }
