@@ -72,6 +72,8 @@ import com.example.localworkconnect.ui.theme.SageSurfaceLight
 import com.example.localworkconnect.ui.theme.Terracotta
 import com.example.localworkconnect.ui.theme.TerracottaLight
 import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.model.AppLanguage
+import com.example.localworkconnect.model.KaamSetuStrings
 import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -80,6 +82,9 @@ import java.util.Locale
 fun EmployerDashboardScreen(
     jobDao: JobDao,
     workerDao: WorkerDao,
+    strings: KaamSetuStrings,
+    currentLanguage: AppLanguage,
+    userName: String = "Employer",
     onNavigateToPostJob: () -> Unit,
     onNavigateToWorkerSearch: () -> Unit
 ) {
@@ -91,12 +96,12 @@ fun EmployerDashboardScreen(
 
     // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
-    DisposableEffect(context) {
+    DisposableEffect(currentLanguage) {
         var ttsEngine: TextToSpeech? = null
         try {
             ttsEngine = TextToSpeech(context.applicationContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    ttsEngine?.language = Locale.getDefault()
+                    ttsEngine?.language = currentLanguage.ttsLocale
                 }
             }
         } catch (_: Exception) {}
@@ -172,14 +177,14 @@ fun EmployerDashboardScreen(
             StaggeredAnimatedEntry(index = 0) {
                 Column {
                     Text(
-                        text = "Good morning, Raju",
+                        text = "${strings.greetingMorning}, $userName",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = FoliageGreen
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Let’s get the work done.",
+                        text = strings.employerGreeting,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextForest,
@@ -187,7 +192,7 @@ fun EmployerDashboardScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Post a job and connect with trusted people nearby.",
+                        text = strings.employerSubtitle,
                         fontSize = 13.sp,
                         color = TextMuted
                     )
@@ -209,7 +214,7 @@ fun EmployerDashboardScreen(
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Post a new job",
+                            text = strings.postNewJob,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -256,7 +261,7 @@ fun EmployerDashboardScreen(
                                 color = TextForest
                             )
                             Text(
-                                text = "Active jobs",
+                                text = strings.activeJobs,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = TextMuted
@@ -294,7 +299,7 @@ fun EmployerDashboardScreen(
                                 color = TextForest
                             )
                             Text(
-                                text = "Responses",
+                                text = strings.responses,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = TextMuted
@@ -332,7 +337,7 @@ fun EmployerDashboardScreen(
                                 color = TextForest
                             )
                             Text(
-                                text = "Workers nearby",
+                                text = strings.workersNearby,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = TextMuted
@@ -360,7 +365,7 @@ fun EmployerDashboardScreen(
                             color = FoliageGreen
                         )
                         Text(
-                            text = "Verified Local Workers",
+                            text = strings.verifiedWorkers,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextForest
@@ -375,7 +380,7 @@ fun EmployerDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Search all",
+                            text = strings.searchAll,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = ForestGreen
@@ -505,7 +510,7 @@ fun EmployerDashboardScreen(
                                 ) {
                                     Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Call worker", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(strings.callWorker, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             }
                         }

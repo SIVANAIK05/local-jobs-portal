@@ -3,6 +3,7 @@ package com.example.localworkconnect.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,11 +29,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Work
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,15 +39,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.model.AppLanguage
+import com.example.localworkconnect.model.KaamSetuStrings
 import com.example.localworkconnect.ui.theme.BorderLight
 import com.example.localworkconnect.ui.theme.CreamBackground
 import com.example.localworkconnect.ui.theme.CreamSurface
-import com.example.localworkconnect.ui.theme.FoliageGreen
 import com.example.localworkconnect.ui.theme.ForestGreen
 import com.example.localworkconnect.ui.theme.HarvestGold
 import com.example.localworkconnect.ui.theme.SageSurface
@@ -58,25 +54,38 @@ import com.example.localworkconnect.ui.theme.Terracotta
 import com.example.localworkconnect.ui.theme.TextForest
 import com.example.localworkconnect.ui.theme.TextMuted
 
-enum class KaamSetuRole(val label: String, val badgeText: String) {
-    WORKER("Worker mode", "👷 Worker"),
-    EMPLOYER("Employer mode", "🏢 Employer")
+/**
+ * KaamSetu Application Roles
+ */
+enum class KaamSetuRole(val label: String) {
+    WORKER("Worker mode"),
+    EMPLOYER("Employer mode")
 }
 
-enum class KaamSetuTab(val label: String, val workerLabel: String, val employerLabel: String) {
+/**
+ * KaamSetu Bottom Navigation Tabs
+ */
+enum class KaamSetuTab(
+    val label: String,
+    val workerLabel: String = label,
+    val employerLabel: String = label
+) {
     HOME("Home", "Home", "Home"),
-    JOBS("Jobs", "Find jobs", "My jobs"),
+    JOBS("Jobs", "Find jobs", "Post job"),
     ACTIVITY("Activity", "Activity", "Activity"),
     PROFILE("Profile", "Profile", "Profile")
 }
 
 /**
- * Top App Header matching KaamSetu Figma design with Role Switcher at the top right.
+ * Top App Header matching KaamSetu Figma design with Role Switcher and Language Switcher at top right.
  */
 @Composable
 fun KaamSetuHeader(
     currentRole: KaamSetuRole,
     onToggleRole: () -> Unit,
+    currentLanguage: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    strings: KaamSetuStrings,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -89,7 +98,7 @@ fun KaamSetuHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -111,53 +120,82 @@ fun KaamSetuHeader(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Column {
                     Text(
-                        text = "KaamSetu",
-                        fontSize = 19.sp,
+                        text = strings.appName,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextForest,
                         lineHeight = 20.sp
                     )
                     Text(
-                        text = "WORK • DIGNITY • GROWTH",
-                        fontSize = 9.sp,
+                        text = strings.appTagline,
+                        fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp,
+                        letterSpacing = 1.sp,
                         color = TextMuted
                     )
                 }
             }
 
-            // Right: Role Switcher Icon / Button at top right + Notification bell
+            // Right: Language Selector Pill + Role Switcher Pill + Bell
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // Language Switcher Pill (Tap to cycle English -> Hindi -> Telugu)
+                Surface(
+                    onClick = {
+                        val nextLang = when (currentLanguage) {
+                            AppLanguage.ENGLISH -> AppLanguage.HINDI
+                            AppLanguage.HINDI -> AppLanguage.TELUGU
+                            AppLanguage.TELUGU -> AppLanguage.ENGLISH
+                        }
+                        onLanguageChange(nextLang)
+                    },
+                    shape = RoundedCornerShape(18.dp),
+                    color = CreamSurface,
+                    border = BorderStroke(1.dp, BorderLight),
+                    modifier = Modifier.heightIn(min = 34.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "🌐 ${currentLanguage.shortBadge}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ForestGreen
+                        )
+                    }
+                }
+
                 // Top-Right Role Change Pill Button
+                val roleLabel = if (currentRole == KaamSetuRole.WORKER) strings.workerMode else strings.employerMode
                 Surface(
                     onClick = onToggleRole,
                     shape = RoundedCornerShape(20.dp),
                     color = SageSurface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
-                    modifier = Modifier.heightIn(min = 36.dp)
+                    border = BorderStroke(1.dp, BorderLight),
+                    modifier = Modifier.heightIn(min = 34.dp)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Default.SwapHoriz,
                             contentDescription = "Switch Role",
                             tint = ForestGreen,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(5.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = currentRole.label,
-                            fontSize = 12.sp,
+                            text = roleLabel,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = ForestGreen
                         )
@@ -167,7 +205,7 @@ fun KaamSetuHeader(
                 // Notification Bell
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(CreamSurface)
                         .border(1.dp, BorderLight, CircleShape),
@@ -177,7 +215,7 @@ fun KaamSetuHeader(
                         imageVector = Icons.Default.Notifications,
                         contentDescription = "Notifications",
                         tint = TextForest,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(17.dp)
                     )
                     // Unread dot
                     Box(
@@ -202,6 +240,7 @@ fun KaamSetuBottomNav(
     selectedTab: KaamSetuTab,
     onTabSelected: (KaamSetuTab) -> Unit,
     currentRole: KaamSetuRole,
+    strings: KaamSetuStrings,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -211,7 +250,7 @@ fun KaamSetuBottomNav(
             .shadow(12.dp, RoundedCornerShape(28.dp), ambientColor = ForestGreen.copy(alpha = 0.2f)),
         shape = RoundedCornerShape(28.dp),
         color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight)
+        border = BorderStroke(1.dp, BorderLight)
     ) {
         Row(
             modifier = Modifier
@@ -230,10 +269,10 @@ fun KaamSetuBottomNav(
             tabs.forEach { (tab, icon) ->
                 val isSelected = selectedTab == tab
                 val label = when (tab) {
-                    KaamSetuTab.HOME -> tab.label
-                    KaamSetuTab.JOBS -> if (currentRole == KaamSetuRole.WORKER) tab.workerLabel else tab.employerLabel
-                    KaamSetuTab.ACTIVITY -> tab.label
-                    KaamSetuTab.PROFILE -> tab.label
+                    KaamSetuTab.HOME -> strings.navHome
+                    KaamSetuTab.JOBS -> if (currentRole == KaamSetuRole.WORKER) strings.navJobs else strings.navPostJob
+                    KaamSetuTab.ACTIVITY -> strings.navActivity
+                    KaamSetuTab.PROFILE -> strings.navProfile
                 }
 
                 val iconColor by animateColorAsState(

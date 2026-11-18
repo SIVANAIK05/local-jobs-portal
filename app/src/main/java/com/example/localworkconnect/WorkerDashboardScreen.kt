@@ -77,6 +77,8 @@ import com.example.localworkconnect.ui.theme.HarvestGoldAccent
 import com.example.localworkconnect.ui.theme.SageSurface
 import com.example.localworkconnect.ui.theme.SageSurfaceLight
 import com.example.localworkconnect.ui.theme.Terracotta
+import com.example.localworkconnect.model.AppLanguage
+import com.example.localworkconnect.model.KaamSetuStrings
 import com.example.localworkconnect.ui.theme.TerracottaLight
 import com.example.localworkconnect.ui.theme.TextForest
 import com.example.localworkconnect.ui.theme.TextMuted
@@ -86,6 +88,9 @@ import java.util.Locale
 @Composable
 fun WorkerDashboardScreen(
     jobDao: JobDao,
+    strings: KaamSetuStrings,
+    currentLanguage: AppLanguage,
+    userName: String = "Worker",
     onNavigateToFindJobs: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
@@ -97,12 +102,12 @@ fun WorkerDashboardScreen(
 
     // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
-    DisposableEffect(context) {
+    DisposableEffect(currentLanguage) {
         var ttsEngine: TextToSpeech? = null
         try {
             ttsEngine = TextToSpeech(context.applicationContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    ttsEngine?.language = Locale.getDefault()
+                    ttsEngine?.language = currentLanguage.ttsLocale
                 }
             }
         } catch (_: Exception) {}
@@ -140,7 +145,7 @@ fun WorkerDashboardScreen(
         try {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, currentLanguage.speechLocaleCode)
                 putExtra(RecognizerIntent.EXTRA_PROMPT, "Say Skill (e.g., Plumbing, Painting, Masonry)")
             }
             voiceLauncher.launch(intent)
@@ -208,14 +213,14 @@ fun WorkerDashboardScreen(
             StaggeredAnimatedEntry(index = 0) {
                 Column {
                     Text(
-                        text = "Good morning, Raju",
+                        text = "${strings.greetingMorning}, $userName",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = FoliageGreen
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Find work near you",
+                        text = strings.findWorkNearYou,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextForest,
@@ -223,7 +228,7 @@ fun WorkerDashboardScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "${jobsList.size + 9} new opportunities around Mangalpur",
+                        text = "${jobsList.size} ${strings.opportunitiesAround}",
                         fontSize = 13.sp,
                         color = TextMuted
                     )
@@ -261,7 +266,7 @@ fun WorkerDashboardScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Search by skill or village",
+                                text = strings.searchPlaceholder,
                                 color = TextMuted,
                                 fontSize = 14.sp
                             )
@@ -295,7 +300,9 @@ fun WorkerDashboardScreen(
         item {
             StaggeredAnimatedEntry(index = 2) {
                 VoiceAssistanceBanner(
-                    promptSample = "“Nearby plumbing jobs dikhao”",
+                    title = strings.voiceBannerTitle,
+                    promptSample = strings.voiceBannerExample,
+                    tapToSpeakLabel = strings.tapToSpeak,
                     onTapToSpeak = { launchVoiceSearch() }
                 )
             }
@@ -311,14 +318,14 @@ fun WorkerDashboardScreen(
                 ) {
                     Column {
                         Text(
-                            text = "BEST MATCHES",
+                            text = strings.bestMatches,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp,
                             color = FoliageGreen
                         )
                         Text(
-                            text = "Jobs for your skills",
+                            text = strings.jobsForYourSkills,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextForest
@@ -333,7 +340,7 @@ fun WorkerDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "See all",
+                            text = strings.seeAll,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = ForestGreen
@@ -529,7 +536,7 @@ fun WorkerDashboardScreen(
                                 ) {
                                     Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Call employer", fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(strings.callEmployer, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             } else {
                                 Button(
@@ -547,7 +554,7 @@ fun WorkerDashboardScreen(
                                 ) {
                                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Accept job", fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(strings.acceptJob, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             }
 
@@ -559,7 +566,7 @@ fun WorkerDashboardScreen(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("View details", color = TextForest, fontWeight = FontWeight.SemiBold)
+                                Text(strings.viewDetails, color = TextForest, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -578,14 +585,14 @@ fun WorkerDashboardScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "YOUR ACTIVITY",
+                            text = strings.yourActivity,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = FoliageGreen,
                             letterSpacing = 1.sp
                         )
                         Text(
-                            text = "Work summary",
+                            text = strings.activeCalls,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextForest

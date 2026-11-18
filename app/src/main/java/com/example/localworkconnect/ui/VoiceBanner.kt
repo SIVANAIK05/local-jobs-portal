@@ -42,7 +42,9 @@ import com.example.localworkconnect.ui.theme.HarvestGold
  */
 @Composable
 fun VoiceAssistanceBanner(
+    title: String = "Need help? Ask by voice",
     promptSample: String = "“Nearby plumbing jobs dikhao”",
+    tapToSpeakLabel: String = "TAP TO SPEAK",
     onTapToSpeak: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -108,7 +110,7 @@ fun VoiceAssistanceBanner(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Need help? Ask by voice",
+                        text = title,
                         color = Color.White,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
@@ -129,7 +131,7 @@ fun VoiceAssistanceBanner(
                     color = Color.White.copy(alpha = 0.15f)
                 ) {
                     Text(
-                        text = "TAP TO SPEAK",
+                        text = tapToSpeakLabel,
                         color = Color.White,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,

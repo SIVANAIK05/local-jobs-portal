@@ -77,6 +77,9 @@ import com.example.localworkconnect.ui.theme.SageSurface
 import com.example.localworkconnect.ui.theme.Terracotta
 import com.example.localworkconnect.ui.theme.TerracottaLight
 import com.example.localworkconnect.ui.theme.TextForest
+import com.example.localworkconnect.model.AppLanguage
+import com.example.localworkconnect.model.EnglishStrings
+import com.example.localworkconnect.model.KaamSetuStrings
 import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -85,6 +88,8 @@ import java.util.Locale
 @Composable
 fun FindJobsScreen(
     jobDao: JobDao,
+    strings: KaamSetuStrings = EnglishStrings,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -100,12 +105,12 @@ fun FindJobsScreen(
 
     // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
-    DisposableEffect(context) {
+    DisposableEffect(currentLanguage) {
         var ttsEngine: TextToSpeech? = null
         try {
             ttsEngine = TextToSpeech(context.applicationContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    ttsEngine?.language = Locale.getDefault()
+                    ttsEngine?.language = currentLanguage.ttsLocale
                 }
             }
         } catch (_: Exception) {}
@@ -138,7 +143,7 @@ fun FindJobsScreen(
         speak("Say the job name, skill or location you are looking for")
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, currentLanguage.speechLocaleCode)
             putExtra(RecognizerIntent.EXTRA_PROMPT, "Search Jobs")
         }
         try {

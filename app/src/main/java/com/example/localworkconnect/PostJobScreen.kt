@@ -7,7 +7,11 @@ import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -35,8 +40,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,12 +62,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.model.AppLanguage
+import com.example.localworkconnect.model.KaamSetuStrings
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
 import com.example.localworkconnect.ui.theme.BorderLight
 import com.example.localworkconnect.ui.theme.CreamBackground
+import com.example.localworkconnect.ui.theme.CreamSurface
 import com.example.localworkconnect.ui.theme.FoliageGreen
 import com.example.localworkconnect.ui.theme.ForestGreen
+import com.example.localworkconnect.ui.theme.HarvestGold
 import com.example.localworkconnect.ui.theme.SageSurface
+import com.example.localworkconnect.ui.theme.SageSurfaceLight
 import com.example.localworkconnect.ui.theme.TextForest
 import com.example.localworkconnect.ui.theme.TextMuted
 import kotlinx.coroutines.launch
@@ -72,6 +82,10 @@ import java.util.Locale
 @Composable
 fun PostJobScreen(
     jobDao: JobDao,
+    strings: KaamSetuStrings,
+    currentLanguage: AppLanguage,
+    defaultEmployerName: String = "",
+    defaultEmployerMobile: String = "",
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -82,28 +96,22 @@ fun PostJobScreen(
     var categorySkill by remember { mutableStateOf("") }
     var wage by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
-    var employerName by remember { mutableStateOf("") }
-    var employerMobile by remember { mutableStateOf("") }
+    var employerName by remember { mutableStateOf(defaultEmployerName) }
+    var employerMobile by remember { mutableStateOf(defaultEmployerMobile) }
 
     var currentTargetField by remember { mutableStateOf("") }
 
     // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
-    DisposableEffect(context) {
-        var ttsEngine: TextToSpeech? = null
-        try {
-            ttsEngine = TextToSpeech(context.applicationContext) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    ttsEngine?.language = Locale.getDefault()
-                }
+    DisposableEffect(currentLanguage) {
+        tts = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                tts?.language = currentLanguage.ttsLocale
             }
-        } catch (_: Exception) {}
-        tts = ttsEngine
+        }
         onDispose {
-            try {
-                ttsEngine?.stop()
-                ttsEngine?.shutdown()
-            } catch (_: Exception) {}
+            tts?.stop()
+            tts?.shutdown()
         }
     }
 
@@ -111,6 +119,7 @@ fun PostJobScreen(
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "PostJobTTS")
     }
 
+    // Individual field voice launcher
     val speechLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -123,12 +132,54 @@ fun PostJobScreen(
                 "title" -> title = spokenText
                 "description" -> description = spokenText
                 "categorySkill" -> categorySkill = spokenText
-                "wage" -> wage = spokenText
+                "wage" -> wage = spokenText.filter { it.isDigit() }
                 "location" -> location = spokenText
                 "employerName" -> employerName = spokenText
-                "employerMobile" -> employerMobile = spokenText.replace("\\s".toRegex(), "")
+                "employerMobile" -> employerMobile = spokenText.filter { it.isDigit() }.takeLast(10)
             }
             speak("Got it: $spokenText")
+        }
+    }
+
+    // Smart Multi-field Voice Assistant for Employer
+    val smartSpeechLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val spoken = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: ""
+            if (spoken.isNotBlank()) {
+                // Extract wage if numbers found
+                val digits = Regex("\\d+").findAll(spoken).map { it.value }.toList()
+                val wageFound = digits.firstOrNull { it.toIntOrNull() in 200..10000 }
+                if (wageFound != null) {
+                    wage = wageFound
+                }
+
+                // Extract skill keywords
+                val skillsList = listOf(
+                    "plumber" to "Plumbing", "electrician" to "Electrician", "mason" to "Masonry",
+                    "carpenter" to "Carpentry", "painter" to "Painting", "welder" to "Welding",
+                    "driver" to "Driver", "helper" to "Helper", "farm" to "Agriculture",
+                    "ప్లంబర్" to "Plumbing", "ఎలక్ట్రీషియన్" to "Electrician", "తాపీ" to "Masonry",
+                    "పెయింటర్" to "Painting", "కార్పెంటర్" to "Carpentry",
+                    "प्लम्बर" to "Plumbing", "इलेक्ट्रीशियन" to "Electrician", "राजमिस्त्री" to "Masonry",
+                    "पेंटर" to "Painting", "बढ़ई" to "Carpentry"
+                )
+                val matched = skillsList.firstOrNull { spoken.contains(it.first, ignoreCase = true) }
+                if (matched != null) {
+                    categorySkill = matched.second
+                    if (title.isBlank()) title = spoken
+                } else {
+                    if (title.isBlank()) title = spoken
+                }
+
+                if (description.isBlank()) {
+                    description = spoken
+                }
+
+                speak("Processed job details from voice: $spoken")
+                Toast.makeText(context, "Voice details filled!", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -137,7 +188,7 @@ fun PostJobScreen(
         speak(prompt)
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, currentLanguage.speechLocaleCode)
             putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
         }
         try {
@@ -152,9 +203,9 @@ fun PostJobScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "📢 Post a New Job",
+                        strings.postJobTitle,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp,
+                        fontSize = 18.sp,
                         color = TextForest
                     )
                 },
@@ -164,6 +215,17 @@ fun PostJobScreen(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                             tint = TextForest
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        speak("${strings.postJobTitle}. ${strings.voiceAssistantPrompt}")
+                    }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = "Listen Guidance",
+                            tint = ForestGreen
                         )
                     }
                 },
@@ -178,54 +240,121 @@ fun PostJobScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(20.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Voice Guidance Card matching KaamSetu
+            // Prominent Voice Assistant Card for Employer (Core User Requirement)
             StaggeredAnimatedEntry(index = 0) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SageSurface),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
-                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = ForestGreen),
+                    shape = RoundedCornerShape(20.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = ForestGreen,
-                            modifier = Modifier.size(36.dp)
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Mic,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = HarvestGold,
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            Icons.Default.RecordVoiceOver,
+                                            contentDescription = null,
+                                            tint = ForestGreen,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = strings.voiceAssistantEmployer,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                    Text(
+                                        text = strings.voiceAssistantPrompt,
+                                        fontSize = 11.sp,
+                                        color = CreamBackground.copy(alpha = 0.85f)
+                                    )
+                                }
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        Text(
-                            text = "Tap mic icon on any field to speak details!",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = ForestGreen,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Button(
+                            onClick = {
+                                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, currentLanguage.speechLocaleCode)
+                                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Describe the job (e.g. Electrician needed in Mangalagiri for 600 rupees)")
+                                }
+                                try {
+                                    smartSpeechLauncher.launch(intent)
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Voice input not supported", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = HarvestGold,
+                                contentColor = ForestGreen
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Mic, contentDescription = null, tint = ForestGreen, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "🎤 ${strings.tapToSpeak}",
+                                fontWeight = FontWeight.Bold,
+                                color = ForestGreen
+                            )
+                        }
+                    }
+                }
+            }
 
-                        IconButton(onClick = {
-                            speak("Fill in the job title, required skill, wage, location and your mobile number to post a job.")
-                        }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.VolumeUp,
-                                contentDescription = "Listen Guidance",
-                                tint = ForestGreen
+            // Quick Trade Presets
+            Text(
+                text = "⚡ Quick Skill Categories",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextForest
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val presets = listOf("Electrician", "Plumber", "Masonry", "Painting", "Carpentry", "Welder", "Farm Helper", "Driver")
+                presets.forEach { skillName ->
+                    val isSelected = categorySkill.equals(skillName, ignoreCase = true)
+                    Surface(
+                        onClick = {
+                            categorySkill = skillName
+                            if (title.isBlank()) title = "$skillName needed"
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) ForestGreen else Color.White,
+                        border = BorderStroke(1.dp, if (isSelected) ForestGreen else BorderLight),
+                        modifier = Modifier.height(34.dp)
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = skillName,
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else TextForest
                             )
                         }
                     }
@@ -237,8 +366,14 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Job Title (e.g. Masonry, Painting)", color = TextMuted) },
+                    label = { Text(strings.jobTitleLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("title", "Speak the job title") }) {
@@ -253,8 +388,14 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = categorySkill,
                     onValueChange = { categorySkill = it },
-                    label = { Text("Required Skill (e.g. Painter, Carpenter)", color = TextMuted) },
+                    label = { Text(strings.skillCategoryLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("categorySkill", "Speak required skill") }) {
@@ -269,9 +410,15 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = wage,
                     onValueChange = { wage = it },
-                    label = { Text("Daily Wage (e.g. ₹600/day)", color = TextMuted) },
+                    label = { Text(strings.dailyWageLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("wage", "Speak daily wage amount") }) {
@@ -286,8 +433,14 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = location,
                     onValueChange = { location = it },
-                    label = { Text("Job Location / Village / City", color = TextMuted) },
+                    label = { Text(strings.workLocationLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("location", "Speak job location") }) {
@@ -302,8 +455,14 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Job Description / Work details", color = TextMuted) },
+                    label = { Text(strings.descriptionLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("description", "Speak job description") }) {
@@ -318,8 +477,14 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = employerName,
                     onValueChange = { employerName = it },
-                    label = { Text("Your Name (Employer)", color = TextMuted) },
+                    label = { Text(strings.employerNameLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("employerName", "Speak your name") }) {
@@ -334,9 +499,15 @@ fun PostJobScreen(
                 OutlinedTextField(
                     value = employerMobile,
                     onValueChange = { employerMobile = it },
-                    label = { Text("Mobile Number", color = TextMuted) },
+                    label = { Text(strings.employerPhoneLabel, color = TextMuted) },
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = BorderLight
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
                         IconButton(onClick = { listenVoice("employerMobile", "Speak mobile number") }) {
@@ -346,7 +517,7 @@ fun PostJobScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Submit Button
             StaggeredAnimatedEntry(index = 8) {
@@ -359,6 +530,7 @@ fun PostJobScreen(
                     onClick = {
                         if (title.isBlank() || location.isBlank() || employerMobile.isBlank()) {
                             Toast.makeText(context, "Please fill in Title, Location, and Mobile Number", Toast.LENGTH_SHORT).show()
+                            speak("Please fill in Title, Location, and Mobile Number")
                         } else {
                             coroutineScope.launch {
                                 val newJob = Job(
@@ -382,13 +554,15 @@ fun PostJobScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        text = "📢 Post Job Now",
+                        text = strings.submitJobBtn,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
