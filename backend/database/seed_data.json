@@ -1,0 +1,102 @@
+{
+  "jobs": [
+    {
+      "id": 1,
+      "title": "electric",
+      "description": "Urgent electrician required for house wiring and switchboard replacement.",
+      "trade_category": "Electrician",
+      "daily_wage": 200,
+      "location": "guntur",
+      "employer_name": "greet",
+      "employer_phone": "9876543210",
+      "posted_date": "2026-11-26T13:30:00Z",
+      "is_urgent": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 2,
+      "title": "Harvest helpers needed for wheat farm",
+      "description": "Urgent requirement for 3 workers for wheat harvesting and bundling.",
+      "trade_category": "Agriculture",
+      "daily_wage": 550,
+      "location": "Kisan Mandi (1.8 km)",
+      "employer_name": "Harpreet Singh",
+      "employer_phone": "9812345678",
+      "posted_date": "2026-11-26T10:00:00Z",
+      "is_urgent": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 3,
+      "title": "Carpentry for wooden window frames",
+      "description": "Skilled carpenter needed to construct and polish 4 teak wood window frames.",
+      "trade_category": "Carpentry",
+      "daily_wage": 800,
+      "location": "Ramgarh (4 km)",
+      "employer_name": "Suresh Verma",
+      "employer_phone": "9876501234",
+      "posted_date": "2026-11-25T16:00:00Z",
+      "is_urgent": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 4,
+      "title": "Masonry work for boundary wall",
+      "description": "Brick laying and plastering for 50-foot residential boundary wall.",
+      "trade_category": "Masonry",
+      "daily_wage": 750,
+      "location": "Mangalpur (2.5 km)",
+      "employer_name": "Balram Contractor",
+      "employer_phone": "9845678901",
+      "posted_date": "2026-11-25T14:00:00Z",
+      "is_urgent": 0,
+      "status": "ACTIVE"
+    }
+  ],
+  "workers": [
+    {
+      "id": 1,
+      "name": "Raju Carpenter",
+      "phone": "9876123450",
+      "trade_skill": "Carpentry",
+      "location": "Mangalpur",
+      "expected_daily_wage": 750,
+      "experience_years": 6,
+      "rating": 4.9,
+      "is_verified": 1
+    },
+    {
+      "id": 2,
+      "name": "Mohan Plumber",
+      "phone": "9876234561",
+      "trade_skill": "Plumbing",
+      "location": "Ramgarh",
+      "expected_daily_wage": 600,
+      "experience_years": 4,
+      "rating": 4.8,
+      "is_verified": 1
+    },
+    {
+      "id": 3,
+      "name": "Shiva Mason",
+      "phone": "9876345672",
+      "trade_skill": "Masonry",
+      "location": "Guntur",
+      "expected_daily_wage": 700,
+      "experience_years": 8,
+      "rating": 5.0,
+      "is_verified": 1
+    }
+  ],
+  "job_applications": [
+    {
+      "id": 1,
+      "job_id": 1,
+      "worker_name": "sports",
+      "worker_phone": "9876543210",
+      "worker_skill": "Electrician",
+      "applied_date": "2026-11-26T13:31:00Z",
+      "status": "APPLIED"
+    }
+  ]
+}

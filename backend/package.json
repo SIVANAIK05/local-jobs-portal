@@ -1,0 +1,23 @@
+{
+  "name": "local-job-connect-backend",
+  "version": "1.0.0",
+  "description": "REST API backend & cloud synchronization engine for Local Job Connect (KaamSetu)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "jobs-portal",
+    "kaamsetu",
+    "rest-api",
+    "express",
+    "sqlite"
+  ],
+  "author": "SIVANAIK05",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.3"
+  }
+}

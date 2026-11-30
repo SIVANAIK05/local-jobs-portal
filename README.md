@@ -51,115 +51,121 @@ All screens below were captured during live end-to-end testing on a physical 5G 
 
 ---
 
-## 🏗️ Codebase & Directory Structure
+## 🏗️ Full-Stack Project Structure (Frontend & Backend)
+
+The project is structured into dedicated **Frontend** and **Backend** directories:
 
 ```text
 local-jobs-portal/
-├── app/
+├── backend/                                               # Backend Services & Cloud Data Layer
+│   ├── database/
+│   │   ├── schema.sql                                     # Relational SQL schema (jobs, workers, applications)
+│   │   └── seed_data.json                                 # Initial verified seed data for jobs & artisans
+│   ├── server.js                                          # Node.js & Express REST API server
+│   ├── package.json                                       # Server dependencies (express, cors)
+│   └── README.md                                          # Backend architecture & REST API documentation
+│
+├── frontend/                                              # Frontend Presentation Layer
+│   ├── web/                                               # Responsive Web Portal (Desktop / Kiosk / Tablet)
+│   │   ├── index.html                                     # Web portal entry point with live job cards
+│   │   ├── style.css                                      # Material 3 styling (Forest Green & Gold palette)
+│   │   └── app.js                                         # REST API sync & local offline fallback
+│   └── README.md                                          # Frontend architecture & UI guidelines
+│
+├── app/                                                   # Android Native Client (Jetpack Compose)
 │   ├── src/main/
-│   │   ├── java/
-│   │   │   ├── JobDao.kt                                  # Room DAO for Job CRUD operations
-│   │   │   └── com/example/localworkconnect/
-│   │   │       ├── MainActivity.kt                        # Single-Activity host & navigation graph
-│   │   │       ├── WorkerDashboardScreen.kt               # Worker feed, voice banner, job acceptance
-│   │   │       ├── EmployerDashboardScreen.kt             # Employer metrics, post job CTA, talent directory
-│   │   │       ├── FindJobsScreen.kt                      # Filterable job search engine with voice mic
-│   │   │       ├── data/
-│   │   │       │   ├── AppDatabase.kt                     # Room database configuration (SQLite v3/v4)
-│   │   │       │   ├── Job.kt                             # Entity: Job postings & wage metadata
-│   │   │       │   ├── JobApplication.kt                  # Entity: Worker-Job junction & status
-│   │   │       │   ├── Worker.kt                          # Entity: Worker trade profiles & ratings
-│   │   │       │   └── WorkerDao.kt                       # Room DAO for worker directory
-│   │   │       ├── model/
-│   │   │       │   ├── KaamSetuStrings.kt                 # CompositionLocal multilingual string provider
-│   │   │       │   └── UserManager.kt                     # SharedPreferences session manager
-│   │   │       └── ui/
-│   │   │           ├── SplashScreen.kt                    # Brand emblem cold-start animation
-│   │   │           ├── ProfileLoginScreen.kt              # Onboarding, role selection, phone editor
-│   │   │           ├── ActivityScreen.kt                  # Worker applications & employer responses
-│   │   │           ├── JobDetailsDialog.kt                # Full job breakdown modal with direct dialer
-│   │   │           ├── KaamSetuNavigation.kt              # Bottom navigation bar & routing
-│   │   │           └── LocalJobConnectLogo.kt             # Custom vector emblem & brand colors
-│   │   └── res/
-│   │       ├── drawable/                                  # Adaptive icons (foreground, background, logo)
-│   │       └── values/                                    # Base strings and color tokens
+│   │   ├── java/com/example/localworkconnect/
+│   │   │   ├── MainActivity.kt                            # Single-Activity host & navigation controller
+│   │   │   ├── WorkerDashboardScreen.kt                   # Worker feed, voice banner, job acceptance
+│   │   │   ├── EmployerDashboardScreen.kt                 # Employer metrics, post job CTA, talent directory
+│   │   │   ├── FindJobsScreen.kt                          # Filterable job search engine with voice mic
+│   │   │   ├── PostJobScreen.kt                           # Voice-assisted job posting form
+│   │   │   ├── data/                                      # Local Backend / Persistence Layer
+│   │   │   │   ├── AppDatabase.kt                         # Room database configuration (SQLite v3/v4)
+│   │   │   │   ├── Job.kt                                 # Entity: Job postings & wage metadata
+│   │   │   │   ├── JobApplication.kt                      # Entity: Worker-Job junction & status
+│   │   │   │   ├── Worker.kt                              # Entity: Worker trade profiles & ratings
+│   │   │   │   ├── JobDao.kt                              # Room DAO for Job CRUD operations
+│   │   │   │   ├── workerDao.kt                           # Room DAO for worker directory
+│   │   │   │   └── UserManager.kt                         # SharedPreferences session manager
+│   │   │   ├── model/
+│   │   │   │   ├── AppLanguage.kt                         # Language enum (English, Telugu, Hindi)
+│   │   │   │   └── KaamSetuStrings.kt                     # CompositionLocal multilingual string provider
+│   │   │   └── ui/                                        # Mobile Presentation Layer
+│   │   │       ├── SplashScreen.kt                        # Brand emblem cold-start animation
+│   │   │       ├── ProfileLoginScreen.kt                  # Onboarding, role selection, phone editor
+│   │   │       ├── ActivityScreen.kt                      # Worker applications & employer responses
+│   │   │       ├── JobDetailsDialog.kt                    # Full job breakdown modal with direct dialer
+│   │   │       ├── KaamSetuNavigation.kt                  # Bottom navigation bar & routing
+│   │   │       ├── LocalJobConnectLogo.kt                 # Custom vector emblem & brand colors
+│   │   │       ├── VoiceBanner.kt                         # Hands-free voice discovery component
+│   │   │       └── theme/                                 # Color, Theme, and Type tokens
+│   │   └── res/                                           # Adaptive icons and string resources
 │   └── build.gradle.kts                                   # Jetpack Compose & Room dependencies
 │
-├── docs/
-│   └── images/                                            # High-res screenshots, live phone captures, icons
+├── docs/                                                  # Architecture diagrams & live phone captures
+│   └── images/                                            # All 8 live physical phone captures & brand assets
 │
-├── scripts/
-│   ├── generate_pdf.js                                    # Headless Chromium publication PDF generator
-│   └── package.json                                       # Node dependencies (marked)
+├── scripts/                                               # Automation & documentation generator tools
+│   ├── generate_pdf.js                                    # Publication-grade PDF generator (21 pages)
+│   └── package.json                                       # Dependencies for PDF tool
 │
 ├── LocalJobConnect.apk                                    # Pre-compiled standalone debug APK (direct install)
 ├── Local_Job_Connect_PRD_SRS_Architecture.pdf             # 21-page publication-grade engineering PDF
 ├── PROJECT_DOCUMENTATION.html                             # Web-ready standalone HTML documentation
 ├── PROJECT_DOCUMENTATION_PRD_SRS_ARCHITECTURE.md          # Comprehensive PRD, SRS & Architecture doc
-└── README.md                                              # Project overview, structure & setup guide
+└── README.md                                              # Master project overview & setup guide
 ```
 
 ---
 
 ## 🚀 How to Run the Project
 
-### Method 1: Install the Pre-built APK (Fastest — 1 minute)
-You can directly install the pre-compiled APK onto any physical Android phone or running emulator:
+### 1. Run the Backend REST API Server
+To start the cloud synchronization backend server:
+```bash
+cd backend
+npm install
+npm start
+```
+- Server URL: **`http://localhost:5000`**
+- Health Check: `http://localhost:5000/api/health`
+- Jobs Endpoint: `http://localhost:5000/api/jobs`
 
+---
+
+### 2. Run the Frontend Web Portal
+Open [`frontend/web/index.html`](frontend/web/index.html) in any browser, or serve via:
+```bash
+# Using Node:
+npx serve frontend/web
+
+# Or using Python:
+python -m http.server 3000 --directory frontend/web
+```
+The web portal connects to `http://localhost:5000/api/jobs` automatically, and falls back to embedded seed data if the backend is offline.
+
+---
+
+### 3. Run the Android Native Mobile App
+
+#### Option A: Install Pre-built APK (Fastest — 1 minute)
 ```powershell
-# Using ADB:
 adb install -r LocalJobConnect.apk
 ```
-*Or simply transfer `LocalJobConnect.apk` directly to your phone via USB or WhatsApp and tap to install.*
+*Or transfer `LocalJobConnect.apk` directly to your phone via USB or WhatsApp.*
 
----
+#### Option B: Run via Android Studio
+1. Open Android Studio -> **Open** -> Select `local-jobs-portal`.
+2. Wait for Gradle sync to complete.
+3. Connect your Android phone with **USB Debugging** enabled (or start an Emulator).
+4. Click the green **Run (▶)** button or press `Shift + F10`.
 
-### Method 2: Run via Android Studio
-
-1. **Prerequisites:**
-   - [Android Studio](https://developer.android.com/studio) (Hedgehog, Iguana, Koala, Ladybug or newer)
-   - JDK 17, 21, or 25
-   - Android SDK Platform API 34+
-
-2. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/SIVANAIK05/local-jobs-portal.git
-   cd local-jobs-portal
-   ```
-
-3. **Open in Android Studio:**
-   - Launch Android Studio -> **Open** -> Select `local-jobs-portal`.
-   - Wait for Gradle to sync dependencies automatically.
-
-4. **Launch on Device:**
-   - Connect your Android phone with **USB Debugging enabled** (or select a Virtual Device in Device Manager).
-   - Click the green **Run (▶)** button or press `Shift + F10`.
-
----
-
-### Method 3: Build from Command Line (Gradle)
-
-```powershell
-# On Windows:
-.\gradlew.bat assembleDebug
-
-# On macOS / Linux:
-./gradlew assembleDebug
-```
-The generated APK will be placed at:  
-`app/build/outputs/apk/debug/app-debug.apk`
-
----
-
-### Method 4: Run on Desktop 1080p Emulator View
-
-To experience the app in **Android Desktop / Tablet multi-window view**:
-
+#### Option C: Run in Desktop 1080p Emulator View
 1. In Android Studio, open **Device Manager** -> Click **`+` (Create Virtual Device)**.
 2. Select **Desktop** -> choose **Large Desktop** (1920 × 1080, mdpi).
 3. Select **API 34 (UpsideDownCake)** x86_64 system image and click **Finish**.
-4. Click **Play (▶)** to boot the desktop emulator.
-5. Run the app: the app will open in a resizable, floating desktop window with minimize, maximize, and taskbar integration!
+4. Click **Play (▶)** and launch the app in desktop multi-window mode!
 
 ---
 

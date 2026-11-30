@@ -19,3 +19,4 @@ local.properties
 .agents/
 .gemini/
 .idea/
+node_modules/

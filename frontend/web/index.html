@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Job Connect (LJC) - Community Employment Bridge</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-circle">LJC</div>
+      <div>
+        <h1 class="brand-title">Local Job Connect</h1>
+        <p class="brand-sub">Work • Dignity • Growth | పని • గౌరవం • ప్రగతి</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span class="badge-role">🌐 Web Portal</span>
+      <button class="btn btn-outline" onclick="openPostModal()">+ Post a Job</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h2>Find Local Work & Trusted Workers Nearby</h2>
+      <p>Direct cellular connection, zero platform fees, and transparent daily wages.</p>
+      
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search by skill, village, or trade (e.g. Electrician, Guntur)..." onkeyup="handleSearch()">
+        <button class="btn btn-primary" onclick="handleSearch()">Search Jobs</button>
+      </div>
+
+      <!-- Quick Trade Pills -->
+      <div class="trade-pills">
+        <button class="pill active" onclick="filterCategory('All')">All</button>
+        <button class="pill" onclick="filterCategory('Electrician')">Electrician</button>
+        <button class="pill" onclick="filterCategory('Plumber')">Plumber</button>
+        <button class="pill" onclick="filterCategory('Masonry')">Masonry</button>
+        <button class="pill" onclick="filterCategory('Carpentry')">Carpentry</button>
+        <button class="pill" onclick="filterCategory('Agriculture')">Agriculture</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h3 class="section-title">Available Work Opportunities</h3>
+        <p class="section-subtitle" id="jobCount">Showing all active opportunities</p>
+      </div>
+      <div class="status-indicator">
+        <span class="status-dot"></span> <span id="syncStatus">Connected to Local Database</span>
+      </div>
+    </div>
+
+    <!-- Job Cards Grid -->
+    <div class="jobs-grid" id="jobsGrid">
+      <!-- Dynamic job cards will render here -->
+    </div>
+  </main>
+
+  <!-- Post Job Modal -->
+  <div class="modal" id="postModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Post a New Work Opportunity</h3>
+        <button class="close-btn" onclick="closePostModal()">&times;</button>
+      </div>
+      <form id="jobForm" onsubmit="submitJob(event)">
+        <div class="form-group">
+          <label>Job Title</label>
+          <input type="text" id="jobTitle" required placeholder="e.g. House wiring electrician needed">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Trade Category</label>
+            <select id="jobCategory" required>
+              <option value="Electrician">Electrician</option>
+              <option value="Plumber">Plumber</option>
+              <option value="Masonry">Masonry</option>
+              <option value="Carpentry">Carpentry</option>
+              <option value="Agriculture">Agriculture</option>
+              <option value="General Helper">General Helper</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Daily Wage (₹ / day)</label>
+            <input type="number" id="jobWage" required placeholder="e.g. 600">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Work Location / Village</label>
+          <input type="text" id="jobLocation" required placeholder="e.g. Guntur Market (2 km)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name (Employer)</label>
+            <input type="text" id="employerName" required placeholder="e.g. Suresh Kumar">
+          </div>
+          <div class="form-group">
+            <label>Your Phone Number</label>
+            <input type="tel" id="employerPhone" required placeholder="e.g. 9876543210" pattern="[0-9]{10}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Work Description (Optional)</label>
+          <textarea id="jobDesc" rows="3" placeholder="Brief details about the work required..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closePostModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Job Posting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Local Job Connect (LJC)</strong> • KaamSetu Community Employment Bridge • Open Source MIT</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
