@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.localworkconnect.ui.JobDetailsDialog
+import com.example.localworkconnect.ui.JobUiUtils
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
 import com.example.localworkconnect.ui.theme.BorderLight
 import com.example.localworkconnect.ui.theme.BorderSubtle
@@ -295,7 +297,7 @@ fun FindJobsScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 Surface(
                                                     shape = RoundedCornerShape(8.dp),
@@ -316,12 +318,27 @@ fun FindJobsScreen(
                                                     color = TerracottaLight
                                                 ) {
                                                     Text(
-                                                        text = "URGENT",
+                                                        text = if (job.openings > 1) "${job.openings} OPENINGS" else "URGENT",
                                                         fontSize = 9.sp,
                                                         fontWeight = FontWeight.ExtraBold,
                                                         color = Terracotta,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                                     )
+                                                }
+
+                                                if (job.shift.isNotBlank()) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(8.dp),
+                                                        color = SageSurface
+                                                    ) {
+                                                        Text(
+                                                            text = job.shift,
+                                                            fontSize = 9.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = TextForest,
+                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
 
@@ -344,7 +361,7 @@ fun FindJobsScreen(
 
                                         IconButton(
                                             onClick = {
-                                                speak("Job title: ${job.title}. Location: ${job.location}. Daily wage: ${job.wage}. Employer name: ${job.employerName}.")
+                                                speak("Job title: ${job.title}. Location: ${job.location}. Daily wage: ${JobUiUtils.formatWage(job.wage)}. Shift: ${job.shift}. Employer name: ${job.employerName}.")
                                             },
                                             modifier = Modifier
                                                 .size(38.dp)
@@ -368,39 +385,56 @@ fun FindJobsScreen(
                                             .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
                                             .padding(10.dp)
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(
-                                                    Icons.Default.LocationOn,
-                                                    contentDescription = null,
-                                                    tint = FoliageGreen,
-                                                    modifier = Modifier.size(15.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = job.location,
-                                                    fontSize = 12.sp,
-                                                    color = TextForest
-                                                )
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Icon(
+                                                        Icons.Default.LocationOn,
+                                                        contentDescription = null,
+                                                        tint = FoliageGreen,
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = job.location,
+                                                        fontSize = 12.sp,
+                                                        color = TextForest
+                                                    )
+                                                }
+
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Icon(
+                                                        Icons.Default.Payments,
+                                                        contentDescription = null,
+                                                        tint = HarvestGoldAccent,
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = JobUiUtils.formatWage(job.wage),
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = ForestGreen
+                                                    )
+                                                }
                                             }
 
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(
-                                                    Icons.Default.Payments,
+                                                    Icons.Default.Schedule,
                                                     contentDescription = null,
-                                                    tint = HarvestGoldAccent,
-                                                    modifier = Modifier.size(15.dp)
+                                                    tint = TextMuted,
+                                                    modifier = Modifier.size(14.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
-                                                    text = job.wage,
-                                                    fontSize = 13.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = ForestGreen
+                                                    text = "${job.shift} • ${job.perks.ifBlank { "Meals Provided" }}",
+                                                    fontSize = 11.sp,
+                                                    color = TextMuted
                                                 )
                                             }
                                         }
@@ -418,7 +452,7 @@ fun FindJobsScreen(
 
                                     Spacer(modifier = Modifier.height(10.dp))
 
-                                    // Employer Phone Callout (Prominently displayed)
+                                    // Verified Employer Callout (Clean & Single Tap Dial)
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = SageSurface,
@@ -428,11 +462,11 @@ fun FindJobsScreen(
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                                .padding(horizontal = 10.dp, vertical = 7.dp),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Column {
+                                            Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = "Employer: ${job.employerName.ifBlank { "Direct Employer" }}",
                                                     fontSize = 11.sp,
@@ -447,18 +481,17 @@ fun FindJobsScreen(
                                                 )
                                             }
 
-                                            val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${job.employerMobile.ifBlank { "9876543210" }}"))
-                                            Button(
-                                                onClick = {
-                                                    try { context.startActivity(dialIntent) } catch (_: Exception) {}
-                                                },
-                                                colors = ButtonDefaults.buttonColors(containerColor = FoliageGreen),
-                                                shape = RoundedCornerShape(8.dp),
-                                                modifier = Modifier.height(30.dp)
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = FoliageGreen.copy(alpha = 0.15f)
                                             ) {
-                                                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(13.dp), tint = Color.White)
-                                                Spacer(modifier = Modifier.width(3.dp))
-                                                Text("Call", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                                Text(
+                                                    text = "VERIFIED",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = FoliageGreen,
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                                )
                                             }
                                         }
                                     }
@@ -534,7 +567,7 @@ fun FindJobsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "💰 Wage: ${job.wage}  •  📍 ${job.location}",
+                            text = "💰 Wage: ${JobUiUtils.formatWage(job.wage)}  •  📍 ${job.location}",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             color = ForestGreen,

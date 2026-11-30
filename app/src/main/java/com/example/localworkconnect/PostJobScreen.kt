@@ -98,6 +98,9 @@ fun PostJobScreen(
     var location by remember { mutableStateOf("") }
     var employerName by remember { mutableStateOf(defaultEmployerName) }
     var employerMobile by remember { mutableStateOf(defaultEmployerMobile) }
+    var shift by remember { mutableStateOf("Full Day (8 hrs)") }
+    var openings by remember { mutableStateOf(1) }
+    var selectedPerks by remember { mutableStateOf(setOf("Meals Provided")) }
 
     var currentTargetField by remember { mutableStateOf("") }
 
@@ -175,6 +178,28 @@ fun PostJobScreen(
 
                 if (description.isBlank()) {
                     description = spoken
+                }
+
+                // Detect shift
+                if (spoken.contains("half day", ignoreCase = true) || spoken.contains("morning", ignoreCase = true) || spoken.contains("आधा", ignoreCase = true)) {
+                    shift = "Half Day (4 hrs)"
+                }
+
+                // Detect workers openings
+                if (spoken.contains("2 worker", ignoreCase = true) || spoken.contains("two", ignoreCase = true) || spoken.contains("ఇద్దరు", ignoreCase = true) || spoken.contains("दो", ignoreCase = true)) {
+                    openings = 2
+                } else if (spoken.contains("3 worker", ignoreCase = true) || spoken.contains("three", ignoreCase = true) || spoken.contains("ముగ్గురు", ignoreCase = true) || spoken.contains("तीन", ignoreCase = true)) {
+                    openings = 3
+                }
+
+                // Detect food / meals
+                if (spoken.contains("food", ignoreCase = true) || spoken.contains("meal", ignoreCase = true) || spoken.contains("lunch", ignoreCase = true) || spoken.contains("భోజనం", ignoreCase = true) || spoken.contains("खाना", ignoreCase = true)) {
+                    selectedPerks = selectedPerks + "Meals Provided"
+                }
+
+                // Detect tools
+                if (spoken.contains("tool", ignoreCase = true) || spoken.contains("సామాగ్రి", ignoreCase = true) || spoken.contains("औज़ार", ignoreCase = true)) {
+                    selectedPerks = selectedPerks + "Tools Provided"
                 }
 
                 speak("Processed job details from voice: $spoken")
@@ -411,6 +436,7 @@ fun PostJobScreen(
                     value = wage,
                     onValueChange = { wage = it },
                     label = { Text(strings.dailyWageLabel, color = TextMuted) },
+                    prefix = { Text("₹ ", fontWeight = FontWeight.Bold, color = ForestGreen) },
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -426,6 +452,121 @@ fun PostJobScreen(
                         }
                     }
                 )
+            }
+
+            // Work Timings / Shift Chips (Industry Standard)
+            Text(
+                text = "⏰ ${strings.shiftTimingsLabel}",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextForest
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val shifts = listOf(
+                    "Full Day (8 hrs)" to strings.fullDayShift,
+                    "Half Day (4 hrs)" to strings.halfDayShift,
+                    "Flexible" to strings.flexibleShift
+                )
+                shifts.forEach { (shiftKey, shiftLabel) ->
+                    val isSelected = shift == shiftKey
+                    Surface(
+                        onClick = { shift = shiftKey },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) ForestGreen else Color.White,
+                        border = BorderStroke(1.dp, if (isSelected) ForestGreen else BorderLight),
+                        modifier = Modifier.height(34.dp)
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = shiftLabel,
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else TextForest
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Workers Needed / Openings
+            Text(
+                text = "👥 ${strings.openingsLabel}",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextForest
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                listOf(1 to "1 Worker", 2 to "2 Workers", 3 to "3+ Workers").forEach { (count, label) ->
+                    val isSelected = openings == count
+                    Surface(
+                        onClick = { openings = count },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) ForestGreen else Color.White,
+                        border = BorderStroke(1.dp, if (isSelected) ForestGreen else BorderLight),
+                        modifier = Modifier.height(34.dp)
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = label,
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else TextForest
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Perks & Facilities (Multi-toggle)
+            Text(
+                text = "✨ ${strings.perksFacilitiesLabel}",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextForest
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val perksList = listOf(
+                    "Meals Provided" to strings.mealsProvided,
+                    "Tools Provided" to strings.toolsProvided,
+                    "Immediate Joining" to strings.immediateJoining
+                )
+                perksList.forEach { (perkKey, perkLabel) ->
+                    val isSelected = selectedPerks.contains(perkKey)
+                    Surface(
+                        onClick = {
+                            selectedPerks = if (isSelected) {
+                                selectedPerks - perkKey
+                            } else {
+                                selectedPerks + perkKey
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) SageSurface else Color.White,
+                        border = BorderStroke(1.dp, if (isSelected) FoliageGreen else BorderLight),
+                        modifier = Modifier.height(34.dp)
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = perkLabel,
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) ForestGreen else TextForest
+                            )
+                        }
+                    }
+                }
             }
 
             // Location
@@ -533,14 +674,19 @@ fun PostJobScreen(
                             speak("Please fill in Title, Location, and Mobile Number")
                         } else {
                             coroutineScope.launch {
+                                val formattedWage = com.example.localworkconnect.ui.JobUiUtils.formatWage(wage)
+                                val perksString = if (selectedPerks.isEmpty()) "Immediate Joining" else selectedPerks.joinToString(" • ")
                                 val newJob = Job(
                                     title = title,
                                     description = description,
                                     categorySkill = categorySkill,
-                                    wage = wage,
+                                    wage = formattedWage,
                                     location = location,
                                     employerName = employerName,
-                                    employerMobile = employerMobile
+                                    employerMobile = employerMobile,
+                                    shift = shift,
+                                    openings = openings,
+                                    perks = perksString
                                 )
                                 jobDao.insertJob(newJob)
                                 speak("Job posted successfully!")

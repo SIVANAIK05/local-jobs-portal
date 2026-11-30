@@ -401,7 +401,7 @@ fun ActivityScreen(
                                     )
                                     Spacer(modifier = Modifier.width(3.dp))
                                     Text(
-                                        text = linkedJob.wage,
+                                        text = JobUiUtils.formatWage(linkedJob.wage),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = ForestGreen
@@ -419,6 +419,21 @@ fun ActivityScreen(
                                         color = ForestGreen,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
+                                }
+
+                                if (linkedJob.shift.isNotBlank()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = CreamSurface
+                                    ) {
+                                        Text(
+                                            text = linkedJob.shift,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = TextForest,
+                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                        )
+                                    }
                                 }
                             }
 
@@ -618,7 +633,7 @@ fun ActivityScreen(
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text(text = job.wage, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextForest)
+                                    Text(text = JobUiUtils.formatWage(job.wage), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ForestGreen)
                                 }
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {

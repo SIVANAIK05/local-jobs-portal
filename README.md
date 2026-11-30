@@ -96,6 +96,7 @@ local-jobs-portal/
 │   │   │       ├── ProfileLoginScreen.kt                  # Onboarding, role selection, phone editor
 │   │   │       ├── ActivityScreen.kt                      # Worker applications & employer responses
 │   │   │       ├── JobDetailsDialog.kt                    # Full job breakdown modal with direct dialer
+│   │   │       ├── JobUiUtils.kt                          # Wage standardization & industry badge formatters
 │   │   │       ├── KaamSetuNavigation.kt                  # Bottom navigation bar & routing
 │   │   │       ├── LocalJobConnectLogo.kt                 # Custom vector emblem & brand colors
 │   │   │       ├── VoiceBanner.kt                         # Hands-free voice discovery component

@@ -2,15 +2,18 @@
   "jobs": [
     {
       "id": 1,
-      "title": "electric",
+      "title": "Need Electrician for Switchboard Replacement",
       "description": "Urgent electrician required for house wiring and switchboard replacement.",
       "trade_category": "Electrician",
-      "daily_wage": 200,
-      "location": "guntur",
-      "employer_name": "greet",
+      "daily_wage": 600,
+      "location": "Guntur",
+      "employer_name": "Ramesh Kumar",
       "employer_phone": "9876543210",
       "posted_date": "2026-11-26T13:30:00Z",
       "is_urgent": 1,
+      "shift": "Full Day (8 hrs)",
+      "openings": 1,
+      "perks": "Meals Provided • Tools Provided",
       "status": "ACTIVE"
     },
     {
@@ -24,6 +27,9 @@
       "employer_phone": "9812345678",
       "posted_date": "2026-11-26T10:00:00Z",
       "is_urgent": 1,
+      "shift": "Full Day (8 hrs)",
+      "openings": 3,
+      "perks": "Meals Provided • Immediate Joining",
       "status": "ACTIVE"
     },
     {
@@ -37,6 +43,9 @@
       "employer_phone": "9876501234",
       "posted_date": "2026-11-25T16:00:00Z",
       "is_urgent": 0,
+      "shift": "Full Day (8 hrs)",
+      "openings": 1,
+      "perks": "Tools Provided",
       "status": "ACTIVE"
     },
     {
@@ -50,6 +59,9 @@
       "employer_phone": "9845678901",
       "posted_date": "2026-11-25T14:00:00Z",
       "is_urgent": 0,
+      "shift": "Full Day (8 hrs)",
+      "openings": 2,
+      "perks": "Meals Provided",
       "status": "ACTIVE"
     }
   ],
@@ -92,8 +104,8 @@
     {
       "id": 1,
       "job_id": 1,
-      "worker_name": "sports",
-      "worker_phone": "9876543210",
+      "worker_name": "Raju Carpenter",
+      "worker_phone": "9876123450",
       "worker_skill": "Electrician",
       "applied_date": "2026-11-26T13:31:00Z",
       "status": "APPLIED"

@@ -15,6 +15,9 @@ CREATE TABLE IF NOT EXISTS jobs (
     employer_phone TEXT NOT NULL,
     posted_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_urgent INTEGER DEFAULT 0,
+    shift TEXT DEFAULT 'Full Day (8 hrs)',
+    openings INTEGER DEFAULT 1,
+    perks TEXT DEFAULT 'Meals Provided',
     status TEXT DEFAULT 'ACTIVE' -- ACTIVE, FILLED, COMPLETED, CANCELLED
 );
 

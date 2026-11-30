@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.ui.JobUiUtils
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
 import com.example.localworkconnect.ui.theme.BorderLight
 import com.example.localworkconnect.ui.theme.BorderSubtle
@@ -93,6 +94,7 @@ fun EmployerDashboardScreen(
 
     var jobsList by remember { mutableStateOf<List<Job>>(emptyList()) }
     var workersList by remember { mutableStateOf<List<Worker>>(emptyList()) }
+    var applicationsCount by remember { mutableStateOf(0) }
 
     // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
@@ -123,6 +125,7 @@ fun EmployerDashboardScreen(
     LaunchedEffect(Unit) {
         coroutineScope.launch {
             jobsList = jobDao.getAllJobs()
+            applicationsCount = jobDao.getAllApplications().size
             val dbWorkers = workerDao.getAllWorkers()
             if (dbWorkers.isEmpty()) {
                 // Populate realistic sample workers from Figma
@@ -293,7 +296,7 @@ fun EmployerDashboardScreen(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "8",
+                                text = "$applicationsCount",
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = TextForest
@@ -468,7 +471,7 @@ fun EmployerDashboardScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Expected: ₹${worker.wage}/day",
+                                    text = "Expected: ${JobUiUtils.formatWage(worker.wage)}",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = ForestGreen

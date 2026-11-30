@@ -65,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.localworkconnect.ui.JobDetailsDialog
+import com.example.localworkconnect.ui.JobUiUtils
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
 import com.example.localworkconnect.ui.VoiceAssistanceBanner
 import com.example.localworkconnect.ui.theme.BorderLight
@@ -393,7 +394,7 @@ fun WorkerDashboardScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
@@ -414,13 +415,28 @@ fun WorkerDashboardScreen(
                                         color = TerracottaLight
                                     ) {
                                         Text(
-                                            text = "URGENT",
+                                            text = if (job.openings > 1) "${job.openings} OPENINGS" else "URGENT",
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             letterSpacing = 0.8.sp,
                                             color = Terracotta,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
+                                    }
+
+                                    if (job.shift.isNotBlank()) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = SageSurfaceLight
+                                        ) {
+                                            Text(
+                                                text = job.shift,
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextForest,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
                                     }
                                 }
 
@@ -444,7 +460,7 @@ fun WorkerDashboardScreen(
                             // Sound button for Audio Readout
                             IconButton(
                                 onClick = {
-                                    speak("Job: ${job.title}. Location: ${job.location}. Daily wage: ${job.wage}. Employer: ${job.employerName}.")
+                                    speak("Job: ${job.title}. Location: ${job.location}. Daily wage: ${JobUiUtils.formatWage(job.wage)}. Shift: ${job.shift}. Employer: ${job.employerName}.")
                                 },
                                 modifier = Modifier
                                     .size(38.dp)
@@ -499,7 +515,7 @@ fun WorkerDashboardScreen(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = job.wage,
+                                            text = JobUiUtils.formatWage(job.wage),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = ForestGreen
@@ -516,7 +532,7 @@ fun WorkerDashboardScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "Starts tomorrow • Daily wage basis",
+                                        text = "${job.shift} • ${job.perks.ifBlank { "Meals Provided" }}",
                                         fontSize = 11.sp,
                                         color = TextMuted
                                     )
@@ -526,7 +542,7 @@ fun WorkerDashboardScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Employer Contact Callout (Prominently displayed)
+                        // Verified Employer Information Callout (Clean & Non-duplicated)
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = SageSurfaceLight,
@@ -548,28 +564,24 @@ fun WorkerDashboardScreen(
                                         color = TextForest
                                     )
                                     Text(
-                                        text = "📞 Phone: ${job.employerMobile.ifBlank { "9876543210" }}",
+                                        text = "📞 Contact: ${job.employerMobile.ifBlank { "9876543210" }}",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = ForestGreen
                                     )
                                 }
 
-                                val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${job.employerMobile.ifBlank { "9876543210" }}"))
-                                Button(
-                                    onClick = {
-                                        try { context.startActivity(dialIntent) } catch (_: Exception) {}
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = FoliageGreen,
-                                        contentColor = Color.White
-                                    ),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.height(30.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (isAccepted) FoliageGreen.copy(alpha = 0.15f) else SageSurface
                                 ) {
-                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(13.dp))
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                    Text("Call", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = if (isAccepted) "✓ APPLIED" else "VERIFIED",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = FoliageGreen,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                    )
                                 }
                             }
                         }

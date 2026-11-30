@@ -88,33 +88,68 @@ fun JobDetailsDialog(
                     .padding(20.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                // Header Row with Category and Close
+                // Header Row with Category, Shift, Openings and Close
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = SageSurface
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = SageSurface
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Work,
-                                contentDescription = null,
-                                tint = ForestGreen,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = job.categorySkill,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = ForestGreen
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Work,
+                                    contentDescription = null,
+                                    tint = ForestGreen,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = job.categorySkill,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ForestGreen
+                                )
+                            }
+                        }
+
+                        if (job.shift.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = SageSurfaceLight
+                            ) {
+                                Text(
+                                    text = job.shift,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextForest,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
+
+                        if (job.openings > 1) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = Terracotta.copy(alpha = 0.15f)
+                            ) {
+                                Text(
+                                    text = "${job.openings} Openings",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Terracotta,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                )
+                            }
                         }
                     }
 
@@ -158,7 +193,7 @@ fun JobDetailsDialog(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = job.wage,
+                            text = JobUiUtils.formatWage(job.wage),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = ForestGreen
@@ -179,6 +214,42 @@ fun JobDetailsDialog(
                             color = TextForest,
                             fontWeight = FontWeight.Medium
                         )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Work Timing & Facilities Card (Apna / Job Hai style)
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = CreamSurface,
+                    border = BorderStroke(1.dp, BorderLight),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Schedule, contentDescription = null, tint = FoliageGreen, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Timing: ${job.shift} • Openings: ${job.openings} worker(s)",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextForest
+                            )
+                        }
+                        if (job.perks.isNotBlank()) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "✨ Perks: ${job.perks}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = FoliageGreen
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -406,7 +477,7 @@ fun JobDetailsDialog(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            val speechText = "Job: ${job.title}. Wage: ${job.wage}. Location: ${job.location}. Employer ${job.employerName}, phone ${job.employerMobile}."
+                            val speechText = "Job: ${job.title}. Wage: ${JobUiUtils.formatWage(job.wage)}. Shift: ${job.shift}. Location: ${job.location}. Employer ${job.employerName}, phone ${job.employerMobile}."
                             onSpeak(speechText)
                         },
                         shape = RoundedCornerShape(12.dp),

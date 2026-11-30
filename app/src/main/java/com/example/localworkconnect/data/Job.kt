@@ -15,5 +15,8 @@ data class Job(
     val employerName: String,
     val employerMobile: String,
     val status: String = "OPEN",
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val shift: String = "Full Day (8 hrs)",
+    val openings: Int = 1,
+    val perks: String = "Meals Provided"
 )

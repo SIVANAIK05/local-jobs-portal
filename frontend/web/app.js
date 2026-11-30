@@ -8,13 +8,16 @@ const API_BASE = 'http://localhost:5000/api';
 const FALLBACK_JOBS = [
   {
     id: 1,
-    title: "electric",
+    title: "Need Electrician for Switchboard Replacement",
     description: "Urgent electrician required for house wiring and switchboard replacement.",
     trade_category: "Electrician",
-    daily_wage: 200,
-    location: "guntur",
-    employer_name: "greet",
+    daily_wage: 600,
+    location: "Guntur",
+    employer_name: "Ramesh Kumar",
     employer_phone: "9876543210",
+    shift: "Full Day (8 hrs)",
+    openings: 1,
+    perks: "Meals Provided • Tools Provided",
     is_urgent: 1
   },
   {
@@ -26,6 +29,9 @@ const FALLBACK_JOBS = [
     location: "Kisan Mandi (1.8 km)",
     employer_name: "Harpreet Singh",
     employer_phone: "9812345678",
+    shift: "Full Day (8 hrs)",
+    openings: 3,
+    perks: "Meals Provided • Immediate Joining",
     is_urgent: 1
   },
   {
@@ -37,6 +43,9 @@ const FALLBACK_JOBS = [
     location: "Ramgarh (4 km)",
     employer_name: "Suresh Verma",
     employer_phone: "9876501234",
+    shift: "Full Day (8 hrs)",
+    openings: 1,
+    perks: "Tools Provided",
     is_urgent: 0
   },
   {
@@ -48,6 +57,9 @@ const FALLBACK_JOBS = [
     location: "Mangalpur (2.5 km)",
     employer_name: "Balram Contractor",
     employer_phone: "9845678901",
+    shift: "Full Day (8 hrs)",
+    openings: 2,
+    perks: "Meals Provided",
     is_urgent: 0
   }
 ];
@@ -102,6 +114,8 @@ function renderJobs() {
     <div class="job-card">
       <div class="card-header">
         <span class="tag-category">${job.trade_category}</span>
+        ${job.shift ? `<span class="tag-category" style="background:#E2E8F0; color:#2D3748;">${job.shift}</span>` : ''}
+        ${job.openings > 1 ? `<span class="tag-urgent" style="background:#FEFCBF; color:#744210;">${job.openings} Openings</span>` : ''}
         ${job.is_urgent ? '<span class="tag-urgent">URGENT</span>' : ''}
       </div>
       <h4 class="card-title">${job.title}</h4>
@@ -111,6 +125,8 @@ function renderJobs() {
         <span class="meta-location">📍 ${job.location}</span>
         <span class="meta-wage">₹${job.daily_wage}/day</span>
       </div>
+
+      ${job.perks ? `<p style="font-size: 0.8rem; color: #2E7D32; margin-bottom: 0.5rem; font-weight: 600;">✨ Perks: ${job.perks}</p>` : ''}
 
       <p class="card-desc">${job.description || 'No additional description provided.'}</p>
 

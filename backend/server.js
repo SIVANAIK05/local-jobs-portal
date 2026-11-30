@@ -100,7 +100,7 @@ app.get('/api/jobs/:id', (req, res) => {
 
 // POST /api/jobs (Employer posts a new job)
 app.post('/api/jobs', (req, res) => {
-  const { title, trade_category, daily_wage, location, employer_name, employer_phone, description, is_urgent } = req.body;
+  const { title, trade_category, daily_wage, location, employer_name, employer_phone, description, is_urgent, shift, openings, perks } = req.body;
 
   if (!title || !trade_category || !daily_wage || !location || !employer_name || !employer_phone) {
     return res.status(400).json({
@@ -120,6 +120,9 @@ app.post('/api/jobs', (req, res) => {
     employer_phone: String(employer_phone).trim(),
     posted_date: new Date().toISOString(),
     is_urgent: is_urgent ? 1 : 0,
+    shift: shift ? String(shift).trim() : 'Full Day (8 hrs)',
+    openings: openings ? Number(openings) : 1,
+    perks: perks ? String(perks).trim() : 'Meals Provided',
     status: 'ACTIVE'
   };
 
