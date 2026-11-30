@@ -54,18 +54,6 @@ fun KaamSetuSplashScreen(
     val alpha = remember { Animatable(0f) }
     val textAlpha = remember { Animatable(0f) }
 
-    // Pulsing outer glow animation
-    val infiniteTransition = rememberInfiniteTransition(label = "splash_pulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_scale"
-    )
-
     LaunchedEffect(Unit) {
         // Animate emblem in
         scale.animateTo(
@@ -114,41 +102,10 @@ fun KaamSetuSplashScreen(
                     .scale(scale.value)
                     .alpha(alpha.value)
             ) {
-                // Pulsing outer aura ring
-                Box(
-                    modifier = Modifier
-                        .size(126.dp)
-                        .scale(pulseScale)
-                        .background(
-                            color = HarvestGold.copy(alpha = 0.20f),
-                            shape = CircleShape
-                        )
+                LocalJobConnectLogo(
+                    size = 96.dp,
+                    showGlow = true
                 )
-
-                // Secondary soft ring
-                Box(
-                    modifier = Modifier
-                        .size(112.dp)
-                        .border(1.5.dp, HarvestGold.copy(alpha = 0.45f), RoundedCornerShape(32.dp))
-                )
-
-                // Main Logo Badge
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = ForestGreen,
-                    shadowElevation = 8.dp,
-                    modifier = Modifier.size(96.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "KS",
-                            color = HarvestGold,
-                            fontSize = 42.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 2.sp
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(28.dp))

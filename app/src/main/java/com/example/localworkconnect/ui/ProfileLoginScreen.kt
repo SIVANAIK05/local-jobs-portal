@@ -42,6 +42,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -166,15 +167,7 @@ fun ProfileLoginScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = ForestGreen,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text("KS", color = HarvestGold, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        }
-                    }
+                    LocalJobConnectLogo(size = 34.dp)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(strings.appName, fontWeight = FontWeight.Bold, color = TextForest, fontSize = 18.sp)
                 }
@@ -402,7 +395,7 @@ fun ProfileLoginScreen(
                         speak("Please enter a valid 10-digit phone number")
                         return@Button
                     }
-                    speak("Welcome to KaamSetu, $cleanName")
+                    speak("Welcome to Local Job Connect, $cleanName")
                     onLoginComplete(cleanName, cleanPhone, selectedRole, currentLanguage)
                 },
                 shape = RoundedCornerShape(16.dp),
@@ -419,6 +412,33 @@ fun ProfileLoginScreen(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Low-Friction Market Option: Explore First as Guest
+            OutlinedButton(
+                onClick = {
+                    val guestName = if (selectedRole == KaamSetuRole.WORKER) "Worker" else "Employer"
+                    speak("Welcome to Local Job Connect")
+                    onLoginComplete(guestName, "", selectedRole, currentLanguage)
+                },
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.5.dp, ForestGreen.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Text(
+                    text = when (currentLanguage) {
+                        AppLanguage.TELUGU -> "ముందుగా పనులను చూడండి (అతిథిగా)"
+                        AppLanguage.HINDI -> "पहले काम देखें (अतिथि मोड)"
+                        AppLanguage.ENGLISH -> "Explore Jobs First (Browse as Guest)"
+                    },
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ForestGreen
                 )
             }
 

@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.ui.JobDetailsDialog
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
 import com.example.localworkconnect.ui.VoiceAssistanceBanner
 import com.example.localworkconnect.ui.theme.BorderLight
@@ -91,6 +92,7 @@ fun WorkerDashboardScreen(
     strings: KaamSetuStrings,
     currentLanguage: AppLanguage,
     userName: String = "Worker",
+    userPhone: String = "",
     onNavigateToFindJobs: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
@@ -99,6 +101,7 @@ fun WorkerDashboardScreen(
 
     var jobsList by remember { mutableStateOf<List<Job>>(emptyList()) }
     val acceptedJobIds = remember { mutableStateListOf<Int>() }
+    var selectedJobForDetails by remember { mutableStateOf<Job?>(null) }
 
     // TTS Engine
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
@@ -199,37 +202,50 @@ fun WorkerDashboardScreen(
         }
     }
 
+    selectedJobForDetails?.let { job ->
+        JobDetailsDialog(
+            job = job,
+            strings = strings,
+            onDismiss = { selectedJobForDetails = null },
+            onCall = { phone ->
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+                try { context.startActivity(intent) } catch (_: Exception) {}
+            },
+            onSpeak = { text -> speak(text) }
+        )
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(CreamBackground)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            // Hero Section matching Figma
+            // Hero Section (Refined, proportional typography)
             StaggeredAnimatedEntry(index = 0) {
                 Column {
                     Text(
                         text = "${strings.greetingMorning}, $userName",
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = FoliageGreen
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = strings.findWorkNearYou,
-                        fontSize = 28.sp,
+                        fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextForest,
-                        letterSpacing = (-0.5).sp
+                        letterSpacing = (-0.3).sp
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${jobsList.size} ${strings.opportunitiesAround}",
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         color = TextMuted
                     )
                 }
@@ -508,7 +524,57 @@ fun WorkerDashboardScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Employer Contact Callout (Prominently displayed)
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = SageSurfaceLight,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Employer: ${job.employerName.ifBlank { "Verified Employer" }}",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TextForest
+                                    )
+                                    Text(
+                                        text = "📞 Phone: ${job.employerMobile.ifBlank { "9876543210" }}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ForestGreen
+                                    )
+                                }
+
+                                val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${job.employerMobile.ifBlank { "9876543210" }}"))
+                                Button(
+                                    onClick = {
+                                        try { context.startActivity(dialIntent) } catch (_: Exception) {}
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = FoliageGreen,
+                                        contentColor = Color.White
+                                    ),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.height(30.dp)
+                                ) {
+                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(13.dp))
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Text("Call", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         // Action Buttons: Accept / Call & View Details
                         Row(
@@ -531,42 +597,53 @@ fun WorkerDashboardScreen(
                                         containerColor = FoliageGreen,
                                         contentColor = Color.White
                                     ),
-                                    shape = RoundedCornerShape(14.dp),
-                                    modifier = Modifier.weight(1.3f)
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1.2f)
                                 ) {
-                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(strings.callEmployer, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(strings.callEmployer, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             } else {
                                 Button(
                                     onClick = {
                                         acceptedJobIds.add(job.id)
-                                        speak("Job accepted. Employer contact is now available to call.")
-                                        Toast.makeText(context, "Job accepted! Employer contact unlocked.", Toast.LENGTH_SHORT).show()
+                                        coroutineScope.launch {
+                                            jobDao.insertApplication(
+                                                JobApplication(
+                                                    jobId = job.id,
+                                                    jobTitle = job.title,
+                                                    workerName = userName,
+                                                    workerMobile = userPhone.ifBlank { "9876543210" },
+                                                    workerSkill = job.categorySkill,
+                                                    status = "APPLIED"
+                                                )
+                                            )
+                                        }
+                                        speak("Job accepted. Application recorded in your Activity.")
+                                        Toast.makeText(context, "Job accepted! Application recorded in Activity.", Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = ForestGreen,
                                         contentColor = Color.White
                                     ),
-                                    shape = RoundedCornerShape(14.dp),
-                                    modifier = Modifier.weight(1.3f)
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1.2f)
                                 ) {
-                                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(strings.acceptJob, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(strings.acceptJob, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             }
 
                             OutlinedButton(
                                 onClick = {
-                                    speak("Job title: ${job.title}. Description: ${job.description}. Employer mobile: ${job.employerMobile}")
-                                    Toast.makeText(context, "Details: ${job.description}", Toast.LENGTH_LONG).show()
+                                    selectedJobForDetails = job
                                 },
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text(strings.viewDetails, color = TextForest, fontWeight = FontWeight.SemiBold)
+                                Text(strings.viewDetails, fontSize = 12.sp, color = TextForest, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

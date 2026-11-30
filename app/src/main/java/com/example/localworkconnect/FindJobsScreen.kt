@@ -66,6 +66,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.localworkconnect.ui.JobDetailsDialog
 import com.example.localworkconnect.ui.StaggeredAnimatedEntry
 import com.example.localworkconnect.ui.theme.BorderLight
 import com.example.localworkconnect.ui.theme.BorderSubtle
@@ -90,6 +91,8 @@ fun FindJobsScreen(
     jobDao: JobDao,
     strings: KaamSetuStrings = EnglishStrings,
     currentLanguage: AppLanguage = AppLanguage.ENGLISH,
+    defaultWorkerName: String = "",
+    defaultWorkerMobile: String = "",
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -99,8 +102,9 @@ fun FindJobsScreen(
     var jobsList by remember { mutableStateOf<List<Job>>(emptyList()) }
 
     var selectedJobForApply by remember { mutableStateOf<Job?>(null) }
-    var applicantName by remember { mutableStateOf("") }
-    var applicantMobile by remember { mutableStateOf("") }
+    var selectedJobForDetails by remember { mutableStateOf<Job?>(null) }
+    var applicantName by remember { mutableStateOf(defaultWorkerName) }
+    var applicantMobile by remember { mutableStateOf(defaultWorkerMobile) }
     var applicantSkill by remember { mutableStateOf("") }
 
     // TTS Engine
@@ -412,45 +416,77 @@ fun FindJobsScreen(
                                         )
                                     }
 
-                                    Spacer(modifier = Modifier.height(14.dp))
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    // Employer Phone Callout (Prominently displayed)
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = SageSurface,
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column {
+                                                Text(
+                                                    text = "Employer: ${job.employerName.ifBlank { "Direct Employer" }}",
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = TextForest
+                                                )
+                                                Text(
+                                                    text = "📞 Phone: ${job.employerMobile.ifBlank { "9876543210" }}",
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = ForestGreen
+                                                )
+                                            }
+
+                                            val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${job.employerMobile.ifBlank { "9876543210" }}"))
+                                            Button(
+                                                onClick = {
+                                                    try { context.startActivity(dialIntent) } catch (_: Exception) {}
+                                                },
+                                                colors = ButtonDefaults.buttonColors(containerColor = FoliageGreen),
+                                                shape = RoundedCornerShape(8.dp),
+                                                modifier = Modifier.height(30.dp)
+                                            ) {
+                                                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(13.dp), tint = Color.White)
+                                                Spacer(modifier = Modifier.width(3.dp))
+                                                Text("Call", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                            }
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(10.dp))
 
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         OutlinedButton(
-                                            onClick = {
-                                                val intent = Intent(Intent.ACTION_DIAL).apply {
-                                                    data = Uri.parse("tel:${job.employerMobile}")
-                                                }
-                                                try {
-                                                    context.startActivity(intent)
-                                                } catch (_: Exception) {
-                                                    Toast.makeText(context, "Dialer unavailable", Toast.LENGTH_SHORT).show()
-                                                }
-                                            },
-                                            shape = RoundedCornerShape(12.dp),
+                                            onClick = { selectedJobForDetails = job },
+                                            shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Icon(
-                                                Icons.Default.Call,
-                                                contentDescription = "Call",
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Call", fontWeight = FontWeight.Bold, color = TextForest)
+                                            Text("View Details", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextForest)
                                         }
 
                                         Button(
                                             onClick = { selectedJobForApply = job },
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.weight(1.2f),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = ForestGreen,
                                                 contentColor = Color.White
                                             )
                                         ) {
-                                            Text("Apply Now", fontWeight = FontWeight.Bold, color = Color.White)
+                                            Text("Apply Now", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                         }
                                     }
                                 }
@@ -460,6 +496,20 @@ fun FindJobsScreen(
                 }
             }
         }
+    }
+
+    // View Details Dialog
+    selectedJobForDetails?.let { job ->
+        JobDetailsDialog(
+            job = job,
+            strings = strings,
+            onDismiss = { selectedJobForDetails = null },
+            onCall = { phone ->
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+                try { context.startActivity(intent) } catch (_: Exception) {}
+            },
+            onSpeak = { text -> speak(text) }
+        )
     }
 
     // Apply Modal Dialog

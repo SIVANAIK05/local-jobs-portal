@@ -102,30 +102,16 @@ fun KaamSetuHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Left: KaamSetu Brand Logo & Tagline
+            // Left: Local Job Connect Brand Logo & Tagline
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = ForestGreen,
-                    modifier = Modifier.size(38.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "KS",
-                            color = HarvestGold,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                }
+                LocalJobConnectLogo(size = 38.dp)
 
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Column {
                     Text(
                         text = strings.appName,
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextForest,
                         lineHeight = 20.sp

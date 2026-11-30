@@ -466,12 +466,20 @@ fun EmployerDashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Expected: ₹${worker.wage}/day",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = ForestGreen
-                            )
+                            Column {
+                                Text(
+                                    text = "Expected: ₹${worker.wage}/day",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ForestGreen
+                                )
+                                Text(
+                                    text = "📞 Phone: ${worker.mobile}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextForest
+                                )
+                            }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 IconButton(

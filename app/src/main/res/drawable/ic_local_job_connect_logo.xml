@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Outer Rounded Hex/Squircle Base -->
+    <path
+        android:pathData="M30,10 L90,10 C101,10 110,19 110,30 L110,90 C110,101 101,110 90,110 L30,110 C19,110 10,101 10,90 L10,30 C10,19 19,10 30,10 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="60"
+                android:centerY="60"
+                android:gradientRadius="75"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#1F573C" />
+                <item android:offset="0.7" android:color="#16402C" />
+                <item android:offset="1.0" android:color="#0F2B1D" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Golden Edge Border -->
+    <path
+        android:pathData="M30,11 L90,11 C100.5,11 109,19.5 109,30 L109,90 C109,100.5 100.5,109 90,109 L30,109 C19.5,109 11,100.5 11,90 L11,30 C11,19.5 19.5,11 30,11 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#66E7B850"
+        android:fillColor="#00000000" />
+
+    <!-- Top Beacon / Star of Opportunity -->
+    <path
+        android:pathData="M60,22 L62.5,29.5 L70,30.5 L62.5,31.5 L60,39 L57.5,31.5 L50,30.5 L57.5,29.5 Z"
+        android:fillColor="#FFE082" />
+
+    <!-- Connecting Bridge Arch -->
+    <path
+        android:pathData="M28,68 C30,48 42,37 60,37 C78,37 90,48 92,68 C86,65 77,46 60,46 C43,46 34,65 28,68 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="28"
+                android:startY="37"
+                android:endX="92"
+                android:endY="68"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#E7B850" />
+                <item android:offset="0.5" android:color="#FADB6B" />
+                <item android:offset="1.0" android:color="#E7B850" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Interlocking Handshake Motif -->
+    <path
+        android:pathData="M34,62 C39,53 48,53 54,56 L59,60 L55,64.5 L49.5,62 C43,60.5 38,64 34,62 Z"
+        android:fillColor="#E7B850" />
+
+    <path
+        android:pathData="M86,62 C81,53 72,53 66,56 L61,60 L65,64.5 L70.5,62 C77,60.5 82,64 86,62 Z"
+        android:fillColor="#FADB6B" />
+
+    <!-- Central Clasp Knot -->
+    <path
+        android:pathData="M56,57 C56,53 59,51 60,51 C61,51 64,53 64,57 L62.5,63 C61.5,64.5 58.5,64.5 57.5,63 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Monogram: Letter L -->
+    <path
+        android:pathData="M37,73 L42.5,73 L42.5,85.5 L50,85.5 L50,90.5 L37,90.5 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Monogram: Letter J -->
+    <path
+        android:pathData="M60.5,73 L66,73 L66,85 C66,88.8 63.2,90.8 59.5,90.8 C55.2,90.8 52.5,88.5 52,85.2 L57,84.2 C57.3,85.7 58.2,86.5 59.5,86.5 C60.8,86.5 61.4,85.6 61.4,84 L61.4,73 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Monogram: Letter C -->
+    <path
+        android:pathData="M83,77.5 L78.8,79.8 C78,78 76.5,76.8 74.5,76.8 C71.2,76.8 69,79.2 69,81.8 C69,84.2 71.2,86.8 74.5,86.8 C76.5,86.8 78,85.8 78.8,83.8 L83,86 C81.5,89 78.2,90.8 74.5,90.8 C68.5,90.8 63.8,86.5 63.8,81.8 C63.8,77 68.5,72.8 74.5,72.8 C78.2,72.8 81.5,74.5 83,77.5 Z"
+        android:fillColor="#FFFFFF" />
+
+</vector>

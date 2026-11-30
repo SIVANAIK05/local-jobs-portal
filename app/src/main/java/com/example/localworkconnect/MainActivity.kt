@@ -41,6 +41,7 @@ import com.example.localworkconnect.model.KaamSetuStrings
 import com.example.localworkconnect.model.LocalAppLanguage
 import com.example.localworkconnect.model.LocalKaamSetuStrings
 import com.example.localworkconnect.model.getStrings
+import com.example.localworkconnect.ui.ActivityScreen
 import com.example.localworkconnect.ui.KaamSetuBottomNav
 import com.example.localworkconnect.ui.KaamSetuHeader
 import com.example.localworkconnect.ui.KaamSetuRole
@@ -108,7 +109,7 @@ fun KaamSetuApp() {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Loading KaamSetu...",
+                    text = "Loading Local Job Connect...",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ForestGreen
                 )
@@ -233,6 +234,8 @@ fun KaamSetuApp() {
                                     jobDao = jobDao,
                                     strings = strings,
                                     currentLanguage = currentLanguage,
+                                    defaultWorkerName = userProfile.name,
+                                    defaultWorkerMobile = userProfile.phone,
                                     onBack = { subScreen = null }
                                 )
                                 // Worker Home: Show Available Works
@@ -241,6 +244,7 @@ fun KaamSetuApp() {
                                     strings = strings,
                                     currentLanguage = currentLanguage,
                                     userName = userProfile.name,
+                                    userPhone = userProfile.phone,
                                     onNavigateToFindJobs = { subScreen = "find_jobs" },
                                     onNavigateToRegister = { selectedTab = KaamSetuTab.PROFILE }
                                 )
@@ -259,6 +263,8 @@ fun KaamSetuApp() {
                                     jobDao = jobDao,
                                     strings = strings,
                                     currentLanguage = currentLanguage,
+                                    defaultWorkerName = userProfile.name,
+                                    defaultWorkerMobile = userProfile.phone,
                                     onBack = { selectedTab = KaamSetuTab.HOME }
                                 )
                                 // Employer Jobs Tab: Post Job with Voice Assistant
@@ -270,10 +276,21 @@ fun KaamSetuApp() {
                                     defaultEmployerMobile = userProfile.phone,
                                     onBack = { selectedTab = KaamSetuTab.HOME }
                                 )
-                                // Activity Tab
-                                tab == KaamSetuTab.ACTIVITY -> EmployerScreen(
-                                    workerDao = workerDao,
-                                    onBack = { selectedTab = KaamSetuTab.HOME }
+                                // Activity Tab: Applications (Worker) or Postings/Applicants (Employer)
+                                tab == KaamSetuTab.ACTIVITY -> ActivityScreen(
+                                    jobDao = jobDao,
+                                    currentRole = currentRole,
+                                    userProfile = userProfile,
+                                    strings = strings,
+                                    currentLanguage = currentLanguage,
+                                    onNavigateToJobs = { selectedTab = KaamSetuTab.JOBS },
+                                    onNavigateToPostJob = {
+                                        if (currentRole == KaamSetuRole.EMPLOYER) {
+                                            selectedTab = KaamSetuTab.JOBS
+                                        } else {
+                                            subScreen = "post_job"
+                                        }
+                                    }
                                 )
                                 // Profile Tab: User Profile & Option to Change Phone Number
                                 tab == KaamSetuTab.PROFILE -> UserProfileScreen(
